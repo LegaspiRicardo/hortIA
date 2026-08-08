@@ -1,22 +1,35 @@
-CREATE DATABASE huertia;
+CREATE DATABASE IF NOT EXISTS huertia
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
 USE huertia;
 
+
+-- =========================================================
+-- USUARIOS
+-- =========================================================
+
 CREATE TABLE usuarios (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
-    correo VARCHAR(150) UNIQUE NOT NULL,
+    correo VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     foto_perfil VARCHAR(255),
-    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
 );
 
 
+-- =========================================================
+-- ENCICLOPEDIA / CATÁLOGO DE PLANTAS
+-- =========================================================
 
 CREATE TABLE catalogo_plantas (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     nombre_cientifico VARCHAR(150),
-    categoria VARCHAR(50),
+    categoria VARCHAR(100),
     descripcion TEXT,
     dificultad ENUM(
         'facil',
@@ -28,149 +41,318 @@ CREATE TABLE catalogo_plantas (
     dias_cosecha INT,
     temperatura_min DECIMAL(5,2),
     temperatura_max DECIMAL(5,2),
-    riego_recomendado VARCHAR(100),
+    riego_recomendado VARCHAR(150),
+    luz_recomendada VARCHAR(100),
+    tipo_suelo VARCHAR(150),
+    litros  VARCHAR(50),
+    temporada VARCHAR(150),
     api_externa VARCHAR(255),
-    activo BOOLEAN DEFAULT TRUE
+    activa BOOLEAN DEFAULT TRUE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
 );
 
 
+-- =========================================================
+-- DATOS EXTERNOS DE LAS PLANTAS
+-- Para Growstuff u otra API futura
+-- =========================================================
+
+CREATE TABLE datos_api_plantas (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    planta_id BIGINT UNSIGNED NOT NULL,
+    fuente VARCHAR(100) NOT NULL,
+    identificador_externo VARCHAR(150),
+    json_data JSON,
+    ultima_actualizacion DATETIME,
+    FOREIGN KEY (planta_id)
+        REFERENCES catalogo_plantas(id)
+        ON DELETE CASCADE,
+    INDEX idx_datos_api_planta (planta_id)
+);
+
+
+-- =========================================================
+-- PLANTAS DEL USUARIO / ESPECIES DESCUBIERTAS
+-- =========================================================
+
 CREATE TABLE plantas_usuario (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id BIGINT NOT NULL,
-    planta_id BIGINT NOT NULL,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id BIGINT UNSIGNED NOT NULL,
+    planta_id BIGINT UNSIGNED NOT NULL,
     fecha_desbloqueo DATETIME DEFAULT CURRENT_TIMESTAMP,
     foto_principal VARCHAR(255),
     FOREIGN KEY (usuario_id)
-        REFERENCES usuarios(id),
+        REFERENCES usuarios(id)
+        ON DELETE CASCADE,
+
     FOREIGN KEY (planta_id)
         REFERENCES catalogo_plantas(id)
+        ON DELETE CASCADE,
+
+    UNIQUE KEY unique_usuario_planta (
+        usuario_id,
+        planta_id
+    ),
+    INDEX idx_plantas_usuario_usuario (usuario_id),
+    INDEX idx_plantas_usuario_planta (planta_id)
 );
 
 
+-- =========================================================
+-- CULTIVOS DEL USUARIO
+-- =========================================================
 
 CREATE TABLE cultivos (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id BIGINT NOT NULL,
-    planta_id BIGINT NOT NULL,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id BIGINT UNSIGNED NOT NULL,
+    planta_id BIGINT UNSIGNED NOT NULL,
     nombre_personalizado VARCHAR(100),
-    fecha_siembra DATE,
+    fecha_siembra DATE NOT NULL,
     fecha_estimada_cosecha DATE,
     estado ENUM(
         'sembrado',
         'crecimiento',
         'floracion',
+        'fructificacion',
         'cosecha',
         'finalizado'
-    ),
+    ) DEFAULT 'sembrado',
     ubicacion VARCHAR(100),
-    notas TEXT,
+    descripcion TEXT,
     activo BOOLEAN DEFAULT TRUE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    fecha_finalizacion DATE,
+
     FOREIGN KEY (usuario_id)
-        REFERENCES usuarios(id),
+        REFERENCES usuarios(id)
+        ON DELETE CASCADE,
+
     FOREIGN KEY (planta_id)
         REFERENCES catalogo_plantas(id)
+        ON DELETE RESTRICT,
+
+    INDEX idx_cultivos_usuario (usuario_id),
+    INDEX idx_cultivos_planta (planta_id),
+    INDEX idx_cultivos_estado (estado)
 );
 
 
+-- =========================================================
+-- FOTOGRAFÍAS DEL CULTIVO
+-- =========================================================
 
 CREATE TABLE fotos_cultivo (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    cultivo_id BIGINT NOT NULL,
-    imagen VARCHAR(255),
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    cultivo_id BIGINT UNSIGNED NOT NULL,
+    imagen VARCHAR(255) NOT NULL,
     descripcion TEXT,
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (cultivo_id)
         REFERENCES cultivos(id)
+        ON DELETE CASCADE,
+
+    INDEX idx_fotos_cultivo (cultivo_id)
 );
 
 
+-- =========================================================
+-- TIPOS DE EVENTOS DEL CULTIVO
+-- =========================================================
 
-CREATE TABLE tipos_actividad (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(50),
-    icono VARCHAR(255)
+CREATE TABLE tipos_evento (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    codigo VARCHAR(50) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    activo BOOLEAN DEFAULT TRUE
 );
 
-INSERT INTO tipos_actividad (nombre)
+
+INSERT INTO tipos_evento
+    (codigo, nombre)
 VALUES
-('Riego'),
-('Siembra'),
-('Fertilización'),
-('Poda'),
-('Pesticida'),
-('Trasplante'),
-('Cosecha');
+
+    ('PEST', 'Plaga'),
+    ('FERTILIZATION', 'Fertilización'),
+    ('PHOTO', 'Fotografía'),
+    ('GROWING', 'Crecimiento'),
+    ('HARVEST', 'Cosecha'),
+    ('NOTE', 'Nota');
 
 
-
-CREATE TABLE actividades (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    cultivo_id BIGINT NOT NULL,
-    tipo_id BIGINT NOT NULL,
-    fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
-    notas TEXT,
+-- =========================================================
+-- EVENTOS DEL CULTIVO
+-- =========================================================
+CREATE TABLE eventos_cultivo (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    cultivo_id BIGINT UNSIGNED NOT NULL,
+    tipo_evento_id BIGINT UNSIGNED NOT NULL,
+    titulo VARCHAR(150) NOT NULL,
+    descripcion TEXT,
+    fecha_evento DATETIME DEFAULT CURRENT_TIMESTAMP,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (cultivo_id)
-        REFERENCES cultivos(id),
-    FOREIGN KEY (tipo_id)
-        REFERENCES tipos_actividad(id)
+        REFERENCES cultivos(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (tipo_evento_id)
+        REFERENCES tipos_evento(id)
+        ON DELETE RESTRICT,
+
+    INDEX idx_eventos_cultivo (cultivo_id),
+    INDEX idx_eventos_tipo (tipo_evento_id),
+    INDEX idx_eventos_fecha (fecha_evento)
 );
 
 
+-- =========================================================
+-- FOTOGRAFÍAS ASOCIADAS A EVENTOS
+-- =========================================================
 
+CREATE TABLE fotos_evento (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    evento_id BIGINT UNSIGNED NOT NULL,
+    imagen VARCHAR(255) NOT NULL,
+    descripcion TEXT,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (evento_id)
+        REFERENCES eventos_cultivo(id)
+        ON DELETE CASCADE,
+
+    INDEX idx_fotos_evento (evento_id)
+);
+
+
+-- =========================================================
+-- COSECHAS
+-- Información específica cuando ocurre una cosecha
+-- =========================================================
 
 CREATE TABLE cosechas (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    cultivo_id BIGINT NOT NULL,
-    fecha DATE,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    cultivo_id BIGINT UNSIGNED NOT NULL,
+    evento_id BIGINT UNSIGNED,
+    fecha DATE NOT NULL,
     cantidad DECIMAL(10,2),
     unidad VARCHAR(20),
     notas TEXT,
     FOREIGN KEY (cultivo_id)
         REFERENCES cultivos(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (evento_id)
+        REFERENCES eventos_cultivo(id)
+        ON DELETE SET NULL,
+
+    INDEX idx_cosechas_cultivo (cultivo_id)
 );
 
 
+-- =========================================================
+-- PLAGAS
+-- =========================================================
 
+CREATE TABLE catalogo_plagas (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    nombre_cientifico VARCHAR(150),
+    descripcion TEXT,
+    imagen VARCHAR(255),
+    activa BOOLEAN DEFAULT TRUE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_nombre_plaga (nombre)
+);
+
+
+INSERT INTO catalogo_plagas
+    (nombre, nombre_cientifico, descripcion)
+VALUES
+    ('Pulgón', 'Aphididae', 'Pequeños insectos que suelen agruparse en brotes y hojas nuevas.'),
+    ('Mosca blanca', 'Aleyrodidae', 'Pequeños insectos voladores que suelen encontrarse en el envés de las hojas.'),
+    ('Cochinilla', 'Coccoidea', 'Insectos que se adhieren a tallos y hojas y pueden debilitar la planta.'),
+    ('Trips', 'Thysanoptera', 'Insectos pequeños que pueden provocar manchas y deformaciones en hojas y flores.'),
+    ('Araña roja', 'Tetranychidae', 'Ácaros diminutos que pueden producir manchas y debilitamiento de las hojas.'),
+    ('Orugas', 'Lepidoptera', 'Larvas que pueden consumir grandes cantidades de hojas.'),
+    ('Minador de hojas', 'Agromyzidae', 'Larvas que forman galerías visibles dentro de las hojas.'),
+    ('Caracoles y babosas', NULL, 'Pueden consumir hojas y brotes, especialmente en ambientes húmedos.');
+
+
+CREATE TABLE eventos_plaga (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    evento_id BIGINT UNSIGNED NOT NULL,
+    plaga_id BIGINT UNSIGNED NOT NULL,
+    tratamiento_aplicado BOOLEAN DEFAULT FALSE,
+    tratamiento VARCHAR(150),
+    cantidad DECIMAL(10,2),
+    unidad VARCHAR(30),
+    notas TEXT,
+    FOREIGN KEY (evento_id)
+        REFERENCES eventos_cultivo(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (plaga_id)
+        REFERENCES catalogo_plagas(id)
+        ON DELETE RESTRICT,
+
+    UNIQUE KEY unique_evento_plaga (evento_id),
+
+    INDEX idx_eventos_plaga_plaga (plaga_id)
+);
+
+
+-- =========================================================
+-- EXPERIENCIA DEL USUARIO
+-- Preparado para gamificación futura
+-- =========================================================
 
 CREATE TABLE xp_usuario (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id BIGINT UNIQUE,
-    experiencia INT DEFAULT 0,
-    nivel INT DEFAULT 1,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id BIGINT UNSIGNED NOT NULL UNIQUE,
+    experiencia INT UNSIGNED DEFAULT 0,
+    nivel INT UNSIGNED DEFAULT 1,
     FOREIGN KEY (usuario_id)
         REFERENCES usuarios(id)
+        ON DELETE CASCADE
 );
 
+
+-- =========================================================
+-- INSIGNIAS
+-- =========================================================
 
 CREATE TABLE insignias (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(100),
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
     descripcion TEXT,
-    imagen VARCHAR(255)
+    imagen VARCHAR(255),
+    experiencia INT UNSIGNED DEFAULT 0,
+    activa BOOLEAN DEFAULT TRUE
 );
 
 
-
+-- =========================================================
+-- INSIGNIAS DEL USUARIO
+-- =========================================================
 
 CREATE TABLE usuario_insignias (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id BIGINT,
-    insignia_id BIGINT,
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id BIGINT UNSIGNED NOT NULL,
+    insignia_id BIGINT UNSIGNED NOT NULL,
     fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+
     FOREIGN KEY (usuario_id)
-        REFERENCES usuarios(id),
+        REFERENCES usuarios(id)
+        ON DELETE CASCADE,
+
     FOREIGN KEY (insignia_id)
         REFERENCES insignias(id)
-);
+        ON DELETE CASCADE,
 
-
-
-CREATE TABLE datos_api_plantas (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    planta_id BIGINT,
-    fuente VARCHAR(100),
-    json_data JSON,
-    ultima_actualizacion DATETIME,
-    FOREIGN KEY (planta_id)
-        REFERENCES catalogo_plantas(id)
+    UNIQUE KEY unique_usuario_insignia (
+        usuario_id,
+        insignia_id
+    )
 );
