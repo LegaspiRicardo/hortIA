@@ -1,47 +1,99 @@
-<div class="min-h-dvh bg-[#F4F8F2] pb-28">
+<div class="min-h-dvh bg-[#F4F8F2] pb-28 md:w-6/12 md:mx-auto">
 
     <!-- Header -->
     <header class="px-6 py-4">
-        <div class="flex my-2">    
-
-            <h1 class="text-2xl font-bold text-[#36523C] ">
+        <div class="flex my-2">
+            <h1 class="text-2xl font-bold text-[#36523C]">
                 Bienvenid@ Usuari@
             </h1>
         </div>
 
 
-        <div class="mt-5 flex gap-3">
-            <div class="rounded-xl bg-white px-2 py-2 shadow">
-                ☀️ 27°C
+        <!-- Información del clima -->
+        <div class="mt-5 flex gap-3 flex-wrap">
+
+            <!-- Temperatura -->
+            <div class="rounded-xl bg-white px-3  shadow ">
+                <div class="flex items-center gap-2">
+                    @if (weatherLoading) {
+                        <span> 🌡️ </span>
+                        <span class="text-gray-400"> ... </span>
+                    }
+                    @else if (weather) {
+                        <span> {{ getWeatherIcon() }} </span>
+                        <span> {{ weather.temperature }}°C </span>
+                    }
+                    @else {
+                        <span> 🌡️ </span>
+                        <span> --°C </span>
+                    }
+                </div>
+
+                <!-- Descripción del clima -->
+                @if (!weatherLoading && weather) {
+                <p class="text-center text-xs text-gray-500">
+                    {{ getWeatherDescription() }}
+                </p>
+                }
+                @if (weatherError) {
+                <p class=" text-xs text-center text-gray-400">
+                    No fue posible actualizar el clima.
+                </p>
+                }
             </div>
 
-            <div class="rounded-xl bg-white px-2 py-2 shadow">
-                🌧️ 10%
+
+            <!-- Probabilidad de lluvia -->
+            <div class="rounded-xl bg-white px-3 py-2 shadow flex items-center gap-2">
+                @if (weatherLoading) {
+                    <span>🌧️</span>
+                    <span class="text-gray-400">...</span>
+                }
+                @else if (weather) {
+                    <span>🌧️</span>
+                    <span>{{ weather.precipitationProbability }}%</span>
+                }
+                @else {
+                    <span>🌧️</span>
+                    <span>--%</span>
+                }
             </div>
 
-            <div class="rounded-xl bg-white px-4 py-2 shadow flex">
-                <img src="/calendarioVerde.png" alt="" class="h-5 w-5 mr-2"> {{ fechaActual | date:'dd/MM/yyyy' }}
+
+            <!-- Fecha -->
+            <div class="rounded-xl bg-white px-4 py-2 shadow flex items-center">
+                <img src="/calendarioVerde.png" alt="Calendario" class="h-5 w-5 mr-2">
+                {{ fechaActual | date:'dd/MM/yyyy' }}
             </div>
+
         </div>
-
     </header>
 
+
+    <!-- Menu flotante -->
     <app-floating-menu></app-floating-menu>
+
+
     <!-- Cards -->
     <section class="mt-4 px-6">
         <div class="grid grid-cols-2 gap-4">
+
+            <!-- Plantas -->
             <div class="rounded-2xl bg-white p-5 shadow">
                 <div class="text-3xl">
                     <img src="/plantaVerde.png" alt="" class="w-12 h-12">
                 </div>
+
                 <p class="mt-2 text-gray-500">
-                    Plantas 
+                    Plantas
                 </p>
+
                 <h2 class="text-2xl font-bold">
                     12
                 </h2>
             </div>
 
+            <!-- Riegos -->
             <div class="rounded-2xl bg-white p-5 shadow">
                 <div class="text-3xl">
                     <img src="/gotaVerde.png" alt="" class="w-12 h-12">
@@ -54,25 +106,32 @@
                 </h2>
             </div>
 
+
+            <!-- Cosechas -->
             <div class="rounded-2xl bg-white p-5 shadow">
                 <div class="text-3xl">
                     <img src="/tijeras.png" alt="" class="w-12 h-12">
                 </div>
+
                 <p class="mt-2 text-gray-500">
                     Cosechas
                 </p>
+
                 <h2 class="text-2xl font-bold">
                     2
                 </h2>
             </div>
 
+            <!-- Actividades -->
             <div class="rounded-2xl bg-white p-5 shadow">
                 <div class="text-3xl">
                     <img src="/listaVerde.png" alt="" class="w-12 h-12">
                 </div>
+
                 <p class="mt-2 text-gray-500">
                     Actividades
                 </p>
+
                 <h2 class="text-2xl font-bold">
                     28
                 </h2>
@@ -87,14 +146,15 @@
         </h2>
 
         <div class="space-y-4">
+            <!-- Plaga -->
             <div class="flex items-center justify-between rounded-2xl bg-white p-4 shadow">
                 <div>
                     <h3 class="font-semibold flex">
-                        <img src="/mariquita.png" alt="" class="w-6 h-6 mr-2"> 
-                        Fumigada 
+                        <img src="/mariquita.png" alt="" class="w-6 h-6 mr-2">
+                        Fumigada
                     </h3>
                     <p class="text-sm text-gray-500">
-                        Tomate Cherry  || (Mosca blanca)
+                        Tomate Cherry || (Mosca blanca)
                     </p>
                 </div>
 
@@ -103,28 +163,34 @@
                 </span>
             </div>
 
+            <!-- Riego -->
             <div class="flex items-center justify-between rounded-2xl bg-white p-4 shadow">
                 <div>
                     <h3 class="font-semibold flex">
-                        <img src="/gotaVerde.png" alt="" class="w-6 h-6 mr-2"> 
+                        <img src="/gotaVerde.png" alt="" class="w-6 h-6 mr-2">
                         Riego realizado
                     </h3>
+
                     <p class="text-sm text-gray-500">
                         Tomate Cherry
                     </p>
                 </div>
 
+
                 <span class="text-sm text-gray-400">
                     Hoy
                 </span>
             </div>
 
+
+            <!-- Fertilización -->
             <div class="flex items-center justify-between rounded-2xl bg-white p-4 shadow">
                 <div>
                     <h3 class="font-semibold flex">
-                        <img src="/fertilizante.png" alt="" class="w-6 h-6 mr-2">  
-                            Fertilización
+                        <img src="/fertilizante.png" alt="" class="w-6 h-6 mr-2">
+                        Fertilización
                     </h3>
+
                     <p class="text-sm text-gray-500">
                         Albahaca
                     </p>
@@ -137,5 +203,6 @@
         </div>
     </section>
 </div>
+
 
 <app-bottom-navbar></app-bottom-navbar>

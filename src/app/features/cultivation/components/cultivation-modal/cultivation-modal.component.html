@@ -1,12 +1,8 @@
 @if(open && cultivation){
-
 <div class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm">
-
     <div class="h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-[#F4F8F2]">
-
         <!-- Header -->
         <div class="sticky top-0 z-10 flex bg-[#F4F8F2] px-6 py-4">
-
             <div class="text-center mx-auto">
                 <h1 class="text-2xl font-bold text-[#36523C]">
                     {{ cultivation.nickname }}
@@ -20,7 +16,6 @@
             <button (click)="closeModal()" class="rounded-full bg-white p-3 shadow">
                 ✕
             </button>
-
         </div>
 
         <!-- Imagen -->
@@ -31,13 +26,10 @@
 
         <!-- Acciones Rapidas -->
         <section class="mt-4 px-6">
-
             <h2 class="mb-5 text-xl font-semibold text-[#36523C]">
                 Acciones rápidas
             </h2>
-
             <div class="grid grid-cols-3 gap-4">
-
                 <button class="rounded-3xl bg-[#4F7D5C] p-2 text-white shadow transition hover:scale-[1.03]">
                     <img src="/mariquita.png" alt="" class="h-12 w-12 mx-auto">
                     <p class="mt-3  ">
@@ -59,7 +51,6 @@
                     </p>
                 </button>
 
-
                 <button class="rounded-3xl bg-white p-2 shadow transition hover:scale-[1.03]">
                     <img src="/sequence.png" alt="" class="h-12 w-12 mx-auto">
                     <p class="mt-3  ">
@@ -80,10 +71,7 @@
                         Crear Nota
                     </p>
                 </button>
-
-
             </div>
-
         </section>
 
         <!-- Fotografías -->
