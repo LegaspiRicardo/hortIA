@@ -9,59 +9,62 @@
         </div>
 
 
-        <!-- Información del clima -->
+        <!-- Información del clima //  Probabilidad de lluvia // Fecha  -->
         <div class="mt-5 flex gap-3 flex-wrap">
-
-            <!-- Temperatura -->
-            <div class="rounded-xl bg-white px-3  shadow ">
-                <div class="flex items-center gap-2">
+            <!-- Clima -->
+            <div class="rounded-xl bg-white px-3 shadow">
+                <div class="flex items-center justify-center gap-2 font-semibold">
                     @if (weatherLoading) {
-                        <span> 🌡️ </span>
-                        <span class="text-gray-400"> ... </span>
+                    <span> 🌡️ </span>
+                    <span class="text-gray-400"> ... </span>
                     }
                     @else if (weather) {
-                        <span> {{ getWeatherIcon() }} </span>
-                        <span> {{ weather.temperature }}°C </span>
+                    <span> {{ getWeatherIcon() }} </span>
+                    <span> {{ weather.temperature }}°C </span>
                     }
                     @else {
-                        <span> 🌡️ </span>
-                        <span> --°C </span>
+                    <span> 🌡️ </span>
+                    <span> --°C </span>
                     }
                 </div>
 
                 <!-- Descripción del clima -->
                 @if (!weatherLoading && weather) {
-                <p class="text-center text-xs text-gray-500">
-                    {{ getWeatherDescription() }}
-                </p>
+                <div class="max-w-[60px] overflow-hidden mx-auto">
+                    <div class="animate-marquee text-xs text-gray-500">
+                        <span class="px-2">{{ getWeatherDescription() }}</span>
+                        <span class="px-2">{{ getWeatherDescription() }}</span>
+                    </div>
+                </div>
                 }
                 @if (weatherError) {
-                <p class=" text-xs text-center text-gray-400">
-                    No fue posible actualizar el clima.
-                </p>
+                <div class="max-w-[130px] overflow-hidden mx-auto">
+                    <div class="animate-marquee text-xs text-gray-400">
+                        <span class="px-2">No fue posible actualizar el clima.</span>
+                        <span class="px-2">No fue posible actualizar el clima.</span>
+                    </div>
+                </div>
                 }
             </div>
-
 
             <!-- Probabilidad de lluvia -->
-            <div class="rounded-xl bg-white px-3 py-2 shadow flex items-center gap-2">
+            <div class="rounded-xl bg-white px-3 py-2 shadow flex items-center gap-2 font-semibold">
                 @if (weatherLoading) {
-                    <span>🌧️</span>
-                    <span class="text-gray-400">...</span>
+                <span>🌧️</span>
+                <span class="text-gray-400">...</span>
                 }
                 @else if (weather) {
-                    <span>🌧️</span>
-                    <span>{{ weather.precipitationProbability }}%</span>
+                <span>🌧️</span>
+                <span>{{ weather.precipitationProbability }}%</span>
                 }
                 @else {
-                    <span>🌧️</span>
-                    <span>--%</span>
+                <span>🌧️</span>
+                <span>--%</span>
                 }
             </div>
 
-
             <!-- Fecha -->
-            <div class="rounded-xl bg-white px-4 py-2 shadow flex items-center">
+            <div class="rounded-xl bg-white px-4 py-2 shadow flex items-center font-semibold">
                 <img src="/calendarioVerde.png" alt="Calendario" class="h-5 w-5 mr-2">
                 {{ fechaActual | date:'dd/MM/yyyy' }}
             </div>
