@@ -1,4 +1,4 @@
-# 🌱 HuertIA  
+# 🌱 HortIA  
 Aplicación web para registrar y gestionar un jardín o huerto doméstico.  
 
 ## Tecnologías  
