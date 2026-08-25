@@ -20,13 +20,13 @@ export class OnboardingComponent {
 
     slides: OnboardingSlide[] = [
         {
-            title: 'Bienvenido a HuertIA',
+            title: 'Bienvenido a HortIA',
             description: 'Lleva el control de tu jardín desde un solo lugar.',
             image: '/brote.gif'
         },
         {
             title: 'Registra cada cuidado',
-            description: 'Guarda siembras, riegos, fertilizaciones, podas y cosechas fácilmente.',
+            description: 'Guarda el crecimiento, cosechas y más.',
             image: '/planta-agua.gif'
         },
         {
