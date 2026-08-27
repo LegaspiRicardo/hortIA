@@ -8,8 +8,8 @@
                     {{ cultivation.nickname }}
                 </h1>
 
-                <p class=" text-lg italic text-gray-500">
-                    {{ cultivation.sowingDate }}
+                <p class=" text-sm italic text-gray-500">
+                    Desde el: <b>{{ cultivation.sowingDate }}</b>
                 </p>
             </div>
 
@@ -18,10 +18,29 @@
             </button>
         </div>
 
-        <!-- Imagen -->
-        <section class="px-6">
-            <img [src]="cultivation.image" [alt]="cultivation.plantName"
-                class="h-72 w-full rounded-3xl object-cover shadow-lg">
+        <section class="px-6 relative" *ngIf="cultivation">
+            <div class="relative inline-block w-full">
+                <img [src]="cultivation.image" [alt]="cultivation.plantName"
+                    class="h-72 w-full rounded-3xl object-cover shadow-lg">
+
+                <!-- Botón de Gota Verde -->
+                <button type="button" (click)="triggerBounce()" [ngClass]="{'animate-bounce': isBouncing}" class="absolute top-3 left-3 z-10 h-14 w-14 bg-stone-200 rounded-full p-2 shadow-md cursor-pointer
+                   hover:scale-110 active:scale-95 focus:outline-none">
+                    <img src="/gotaVerde.png" alt="Gota verde" class="h-full w-full object-contain pointer-events-none">
+                </button>
+
+                <!-- Toast Flotante Abajo -->
+                <div [ngClass]="showToast ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'"
+                    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center gap-2 w-8/12 
+           bg-[#36523C] text-white text-sm font-medium px-4 py-3 rounded-full shadow-xl 
+           transition-all duration-500 ease-out transform">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-400 shrink-0" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span class="truncate">Riego registrado con éxito</span>
+                </div>
+            </div>
         </section>
 
         <!-- Acciones Rapidas -->
@@ -169,6 +188,12 @@
                 Registrar actividad
             </button>
         </section>
+
+
+
+
+
+
 
     </div>
 </div>
