@@ -1,19 +1,13 @@
 @if(open){
 
-<div
-    class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm">
+<div class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm">
 
-    <div
-
-        (touchstart)="touchStart($event)"
-        (touchend)="touchEnd($event)"
-
+    <div (touchstart)="touchStart($event)" (touchend)="touchEnd($event)"
         class="relative max-h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-white">
 
         <!-- Botón cerrar -->
 
-        <button
-            (click)="closeModal()"
+        <button (click)="closeModal()"
             class="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow">
 
             ✕
@@ -24,54 +18,44 @@
 
         <!-- Imagen -->
 
-        <img
-
-            [src]="currentPlant.image"
-            [alt]="currentPlant.name"
-            class="h-72 w-full object-cover">
-        <div class="space-y-6 p-6">
+        <img [src]="currentPlant.image" [alt]="currentPlant.name" class="h-72 w-full object-cover">
+        <div class="space-y-4 p-6">
 
             <div>
                 <div class="flex items-center justify-between">
-                    <h1
-                        class="text-3xl font-bold text-[#36523C]">
+                    <h1 class="text-3xl font-bold text-[#36523C]">
                         {{currentPlant.name}}
                     </h1>
 
 
 
-            @if(currentPlant.cultivated){
-                <div
-                    class="rounded-xl bg-green-100 p-4 text-green-700">
-                    Ya registrada
-                </div>
-            }@else{
+                    @if(currentPlant.cultivated){
+                    <div class="rounded-xl bg-green-100 p-4 text-green-700">
+                        Ya registrada
+                    </div>
+                    }@else{
 
-                <div
-                    class="rounded-xl bg-gray-300 p-4 text-gray-600">
-                    Sin registro
-                </div>
-            }
+                    <div class="rounded-xl bg-gray-300 p-4 text-gray-600">
+                        Sin registro
+                    </div>
+                    }
 
                 </div>
 
-                <p
-                    class="italic text-gray-500">
+                <p class="italic text-gray-500">
                     {{currentPlant.scientificName}}
                 </p>
             </div>
 
-            <hr>
+          
 
 
             <section>
 
-                <h2 class="mb-2 text-xl font-semibold">
-                    Descripción
-                </h2>
 
                 <p class="leading-7 text-gray-600 text-justify">
-Lorem, ipsum dolor sit amet consectetur adipisicing elit. Fuga quam odit similique officia quo cupiditate sint laudantium possimus numquam commodi ab cumque incidunt dolorem eaque nisi, architecto et qui asperiores consequatur facere recusandae. Fugiat saepe perferendis unde, ex totam nisi numquam alias laborum, accusantium asperiores, quaerat ut eligendi? Maxime, sunt.
+                    Lorem, ipsum dolor sit amet consectetur adipisicing elit. Fuga quam odit similique officia quo
+                    cupiditate sint laudantium possimus numquam commodi ab cumque incidunt dolorem eaque nisi
                 </p>
 
             </section>
@@ -84,7 +68,7 @@ Lorem, ipsum dolor sit amet consectetur adipisicing elit. Fuga quam odit similiq
 
                     <p class="mt-2 font-semibold">
 
-                        Pleno sol
+                        Sol directo
 
                     </p>
 
@@ -128,8 +112,7 @@ Lorem, ipsum dolor sit amet consectetur adipisicing elit. Fuga quam odit similiq
 
             </section>
 
-            <button
-                class="mb-8 w-full rounded-2xl bg-[#4F7D5C] py-4 text-white">
+            <button class="mb-8 w-full rounded-2xl bg-[#4F7D5C] py-4 text-white">
 
                 Ver aportaciones de la comunidad
 
