@@ -1,80 +1,172 @@
-@if(open){
 
-<div
-class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-    <div class="w-11/12 max-w-md rounded-3xl bg-white p-6">
-        <!-- PASO 1 -->
-        @if(step() === 1){
-        <h2 class="mb-2 text-2xl font-bold">
-            ¿Qué deseas registrar?
-        </h2>
+@if(open) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
 
-        <p class="mb-6 text-gray-500">
-            Selecciona una opción.
-        </p>
+        <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-3xl bg-white p-6">
 
-        <div class="space-y-3">
-            @for(action of actions; track action.id){
-            <button
-                (click)="select(action)"
-                class="flex w-full items-center gap-4 rounded-2xl border p-4 transition"
-                [class.bg-green-100]="selectedAction()===action.id"
-                [class.border-green-700]="selectedAction()===action.id">
-<img
-    [src]="action.icon"
-    [alt]="action.name"
-    class="h-10 w-10 object-contain">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-[#36523C]">
+                        Nuevo cultivo
+                    </h2>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Registra una nueva planta en tu jardín.
+                    </p>
+                </div>
 
-                <span class="font-medium">
-                    {{action.name}}
-                </span>
-            </button>
-            }
+                <button
+                    type="button"
+                    (click)="closeModal()"
+                    class="text-2xl text-gray-400">
+                    &times;
+                </button>
+            </div>
+
+            <form class="space-y-4">
+
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                        Planta
+                    </label>
+
+                        <select
+                            [(ngModel)]="selectedPlantId"
+                            name="plantaId"
+                            [disabled]="loadingPlants || plantLoadError || plants.length === 0"
+                            class="w-full rounded-xl border border-gray-200 bg-white p-3">
+
+                            <option [ngValue]="null">
+                                Selecciona una planta
+                            </option>
+
+                            @for(plant of plants; track plant.id) {
+                                <option [ngValue]="plant.id">
+                                    {{ plant.name }}
+                                </option>
+                            }
+                        </select>
+
+                        @if(loadingPlants) {
+                            <p class="mt-2 text-sm text-gray-500">
+                                Cargando plantas...
+                            </p>
+                        }
+
+                        @if(plantLoadError) {
+                            <p class="mt-2 text-sm text-red-500">
+                                No se pudieron cargar las plantas.
+                            </p>
+                        }
+
+                        @if(!loadingPlants && !plantLoadError && plants.length === 0) {
+                            <p class="mt-2 text-sm text-gray-500">
+                                No hay plantas disponibles.
+                            </p>
+                        }
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                        Nombre personalizado
+                    </label>
+
+                    <input
+                        type="text"
+                        [(ngModel)]="nombrePersonalizado"
+                        name="nombrePersonalizado"
+                        placeholder="Ej. Mi primer jitomate"
+                        class="w-full rounded-xl border border-gray-200 p-3">
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                        Fecha de siembra
+                    </label>
+
+                    <input
+                        type="date"
+                        [(ngModel)]="fechaSiembra"
+                        name="fechaSiembra"
+                        class="w-full rounded-xl border border-gray-200 p-3">
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                        Fecha estimada de cosecha
+                    </label>
+
+                    <input
+                        type="date"
+                        [(ngModel)]="fechaEstimadaCosecha"
+                        name="fechaEstimadaCosecha"
+                        class="w-full rounded-xl border border-gray-200 p-3">
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                        Estado del cultivo
+                    </label>
+
+                    <select
+                        [(ngModel)]="estado"
+                        name="estado"
+                        class="w-full rounded-xl border border-gray-200 bg-white p-3">
+                        <option value="sembrado">Sembrado</option>
+                        <option value="crecimiento">Crecimiento</option>
+                        <option value="floracion">Floración</option>
+                        <option value="fructificacion">Fructificación</option>
+                        <option value="cosecha">Cosecha</option>
+                        <option value="finalizado">Finalizado</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                        Ubicación
+                    </label>
+
+                    <input
+                        type="text"
+                        [(ngModel)]="ubicacion"
+                        name="ubicacion"
+                        placeholder="Ej. Maceta del balcón"
+                        class="w-full rounded-xl border border-gray-200 p-3">
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                        Descripción
+                    </label>
+
+                    <textarea
+                        name="descripcion"
+                        [(ngModel)]="descripcion"
+                        rows="3"
+                        placeholder="Detalles adicionales..."
+                        class="w-full resize-none rounded-xl border border-gray-200 p-3">
+                    </textarea>
+                </div>
+
+                    @if(cultivationSaveError) {
+                        <p class="mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-600">
+                            No se pudo registrar el cultivo. Inténtalo nuevamente.
+                        </p>
+                    }
+
+                    <button
+                        type="button"
+                        (click)="saveCultivation()"
+                        [disabled]="savingCultivation || !selectedPlantId || !fechaSiembra"
+                        class="w-full rounded-xl bg-[#4F7D5C] py-4 font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50">
+
+                        @if(savingCultivation) {
+                            Registrando...
+                        } @else {
+                            Registrar cultivo
+                        }
+                    </button>
+
+            </form>
         </div>
-
-        <button
-            (click)="next()"
-            class="mt-8 w-full rounded-xl bg-[#4F7D5C] py-4 text-white">
-            Siguiente
-        </button>
-        }
-
-        <!-- PASO 2 -->
-        @if(step() === 2){
-        <h2 class="text-2xl font-bold">
-            Registrar
-        </h2>
-        <p class="mt-2 text-gray-600">
-            Tipo seleccionado:
-        </p>
-
-        <div class="my-6 rounded-xl bg-green-50 p-4 text-center text-xl font-semibold">
-            {{selectedAction()}}
-        </div>
-
-        <p class="text-gray-500">
-            Formulario en Construccióoooon.
-        </p>
-
-        <div class="mt-8 flex gap-3">
-            <button
-                (click)="back()"
-                class="flex-1 rounded-xl border py-3">
-                Atrás
-            </button>
-
-            <button
-                class="flex-1 rounded-xl bg-[#4F7D5C] py-3 text-white">
-                Continuar
-            </button>
-        </div>
-        }
-
-        <button
-            (click)="closeModal()"
-            class="mt-6 w-full text-gray-500">
-            Cerrar
-        </button>
     </div>
-</div>
 }

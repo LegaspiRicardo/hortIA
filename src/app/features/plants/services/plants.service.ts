@@ -1,10 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Plant } from '../models/plant.model';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs'; 
 
 @Injectable({
     providedIn: 'root'
 })
 export class PlantsService {
+
+    constructor(private http: HttpClient) {}
 
     private plants: Plant[] = [
 
@@ -86,6 +90,18 @@ export class PlantsService {
 
         return this.plants;
 
+    }
+
+    getPlantsFromApi(): Observable<Plant[]>{
+        return this.http.get<any[]>('http://localhost:8080/api/plantas').pipe(
+            map(plants => plants.map(plant => ({
+                id: plant.id,
+                name: plant.nombre,
+                scientificName: plant.nombreCientifico || '',
+                image: plant.imagen || '',
+                cultivated: false
+            })))
+        );
     }
 
 }
