@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Router } from '@angular/router';
 import {CommonModule} from '@angular/common';
 import { Cultivation } from '../../models/cultivation.model';
 import { CultivationEventService } from '../../services/cultivation-event.service';
@@ -57,6 +58,23 @@ export class CultivationModalComponent implements OnChanges {
     fertilizationQuantity: number | null = null;
     fertilizationUnit = '';
     fertilizationNotes = '';
+
+
+
+
+    goToHistory(): void {
+        if (!this.cultivation?.id) return;
+
+        const cultivationId = this.cultivation.id;
+
+        this.close.emit();
+
+        this.router.navigate([
+            '/cultivation',
+            cultivationId,
+            'history'
+        ]);
+    }
 
 
     saveEvent(): void {
@@ -222,7 +240,8 @@ export class CultivationModalComponent implements OnChanges {
         private pestService: PestService,
         private pestEventService: PestEventService,
         private fertilizerService: FertilizerService,
-        private fertilizationEventService: FertilizationEventService
+        private fertilizationEventService: FertilizationEventService,
+        private router: Router
     ) {}
 
 
@@ -377,20 +396,20 @@ export class CultivationModalComponent implements OnChanges {
 
 
 
-triggerBounce() {
-    if (this.isBouncing) return; // Evita activar múltiples animaciones si hacen click muy rápido
+    triggerBounce() {
+        if (this.isBouncing) return; // Evita activar múltiples animaciones si hacen click muy rápido
 
-    this.isBouncing = true;
-    this.showToast = true;
+        this.isBouncing = true;
+        this.showToast = true;
 
-    // Quita la animación después de 1 segundo (duración del ciclo de animate-bounce)
-    setTimeout(() => {
-      this.isBouncing = false;
-    }, 3500);
+        // Quita la animación después de 1 segundo (duración del ciclo de animate-bounce)
+        setTimeout(() => {
+        this.isBouncing = false;
+        }, 3500);
 
 
-    setTimeout(()=>{
-        this.showToast = false;
-    },2500);
-  }
+        setTimeout(()=>{
+            this.showToast = false;
+        },2500);
+    }
 }

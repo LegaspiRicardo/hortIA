@@ -26,7 +26,10 @@ export class CultivationService {
                 place: cultivation.ubicacion || 'Maceta',
                 sowingDate: cultivation.fechaSiembra,
                 lastWatering: undefined
-            })))
+            }))
+                //Ordena los cultivos del nuevo al viejo de forma descendente
+                .sort((a, b) => b.id - a.id)
+            )
         );
     }
 

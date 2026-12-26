@@ -8,6 +8,7 @@ import { CultivationModalComponent } from '../../components/cultivation-modal/cu
 
 import { CultivationService } from '../../services/cultivation.service';
 import { Cultivation } from '../../models/cultivation.model';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
     selector: 'app-cultivation',
@@ -23,6 +24,7 @@ import { Cultivation } from '../../models/cultivation.model';
 export class CultivationComponent implements OnInit {
 
     private service = inject(CultivationService);
+    private route = inject(ActivatedRoute);
 
     cultivations: Cultivation[] = [];
 
@@ -45,6 +47,20 @@ export class CultivationComponent implements OnInit {
             next: (cultivations) => {
                 this.cultivations = cultivations;
                 this.loadingCultivations = false;
+
+                const cultivationId = Number(
+                    this.route.snapshot.queryParamMap.get('cultivationId')
+                );
+
+                if (cultivationId) {
+                    const cultivation = this.cultivations.find(
+                        item => item.id === cultivationId
+                    );
+
+                    if (cultivation) {
+                        this.openCultivation(cultivation);
+                    }
+                }
 
                 console.log('Cultivos cargados:', cultivations);
             },
