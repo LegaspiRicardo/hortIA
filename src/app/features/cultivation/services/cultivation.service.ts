@@ -10,6 +10,7 @@ import { CultivationRequest } from '../models/cultivation-request.model';
 export class CultivationService {
 
     private apiUrl = 'http://localhost:8080/api/cultivos/usuario/4';
+    private cultivationApiUrl = 'http://localhost:8080/api/cultivos';
 
     constructor(private http: HttpClient) {}
 
@@ -22,26 +23,39 @@ export class CultivationService {
                 plantName: cultivation.nombrePlanta,
                 scientificName: '',
                 nickname: cultivation.nombrePersonalizado || cultivation.nombrePlanta,
-                image: '',
+                image: cultivation.miniaturaPrincipal || cultivation.imagenPrincipal || '',
                 place: cultivation.ubicacion || 'Maceta',
                 sowingDate: cultivation.fechaSiembra,
-                lastWatering: undefined
+                lastWatering: undefined,
+
+                mainPhotoId: cultivation.fotoPrincipalId ?? null,
+                mainImage: cultivation.imagenPrincipal ?? null,
+                mainThumbnail: cultivation.miniaturaPrincipal ?? null
             }))
-                //Ordena los cultivos del nuevo al viejo de forma descendente
                 .sort((a, b) => b.id - a.id)
             )
         );
     }
 
-
-    createCultivation(request: CultivationRequest): Observable<any>{
+    createCultivation(request: CultivationRequest): Observable<any> {
         return this.http.post<any>(
             'http://localhost:8080/api/cultivos',
             request
         );
     }
 
+    // Seleccionar fotografía principal
+    setMainPhoto(cultivationId: number, photoId: number): Observable<any> {
+        return this.http.put<any>(
+            `${this.cultivationApiUrl}/${cultivationId}/foto-principal/${photoId}`,
+            {}
+        );
+    }
 
-
-
+    // Quitar fotografía principal
+    removeMainPhoto(cultivationId: number): Observable<any> {
+        return this.http.delete<any>(
+            `${this.cultivationApiUrl}/${cultivationId}/foto-principal`
+        );
+    }
 }

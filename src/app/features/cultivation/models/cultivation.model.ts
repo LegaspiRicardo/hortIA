@@ -10,6 +10,9 @@ export interface Cultivation {
     sowingDate: string;
     lastWatering?: string;
     photo?: string;
+    mainPhotoId?: number | null;
+    mainImage?: string | null;
+    mainThumbnail?: string | null;
 }
 
 

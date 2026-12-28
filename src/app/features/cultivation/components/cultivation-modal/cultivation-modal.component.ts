@@ -4,6 +4,7 @@ import {CommonModule} from '@angular/common';
 import { Cultivation } from '../../models/cultivation.model';
 import { CultivationEventService } from '../../services/cultivation-event.service';
 import { CultivationEvent } from '../../models/cultivation-event.model';
+import { CultivationService } from '../../services/cultivation.service';
 import { PestService } from '../../../pests/services/pest.service';
 import { PestEventService } from '../../../pests/services/pest-event.service';
 import { Pest } from '../../../pests/models/pest.model';
@@ -12,6 +13,10 @@ import { Fertilizer } from '../../../fertilizers/models/fertilizer.model';
 import { FertilizerService } from '../../../fertilizers/services/fertilizer.service';
 import { FertilizationEventRequest } from '../../../fertilizers/models/fertilization-event-request.model';
 import { FertilizationEventService } from '../../../fertilizers/services/fertilization-event.service';
+import { PhotoEvent } from '../../models/photo-event.model'
+import { PhotoEventService } from '../../services/photo-event.service'
+
+
 
 
 import { FormsModule} from '@angular/forms';
@@ -60,6 +65,24 @@ export class CultivationModalComponent implements OnChanges {
     fertilizationNotes = '';
 
 
+    // Fotografías
+    photos: PhotoEvent[] = [];
+
+    selectedPhoto: File | null = null;
+    photoPreview: string | null = null;
+
+    uploadingPhoto = false;
+    photoLoadError = false;
+
+
+    // Galería de fotografías del cultivo
+    selectedGalleryPhoto: PhotoEvent | null = null;
+    showPhotoViewer = false;
+    savingMainPhoto = false;
+    mainPhotoError: string | null = null;
+    galleryIndex = 0;
+    galleryStartX : number | null = null;
+    galleryStartY : number | null = null;
 
 
     goToHistory(): void {
@@ -94,6 +117,12 @@ export class CultivationModalComponent implements OnChanges {
             this.saveFertilizationEvent();
             return;
         }
+
+        if (this.selectedEventType === 'PHOTO') {
+            this.savePhotoEvent();
+            return;
+        }
+
 
         const eventTypeIds: Record<string, number> = {
             PEST: 2,
@@ -145,6 +174,7 @@ export class CultivationModalComponent implements OnChanges {
             this.cultivation?.id
         ) {
             this.loadEvents(this.cultivation.id);
+            this.loadPhotos(this.cultivation.id);
         }
     }
 
@@ -241,7 +271,9 @@ export class CultivationModalComponent implements OnChanges {
         private pestEventService: PestEventService,
         private fertilizerService: FertilizerService,
         private fertilizationEventService: FertilizationEventService,
-        private router: Router
+        private router: Router,
+        private photoEventService: PhotoEventService,
+        private cultivationService: CultivationService
     ) {}
 
 
@@ -263,6 +295,294 @@ export class CultivationModalComponent implements OnChanges {
         });
     }
 
+    // Consultar fotografías del cultivo
+loadPhotos(cultivationId: number): void {
+    this.photoLoadError = false;
+
+    this.photoEventService.getPhotosByCultivation(cultivationId).subscribe({
+        next: (photos) => {
+            this.photos = photos;
+        },
+        error: (error) => {
+            console.error('Error al cargar las fotografías:', error);
+            this.photos = [];
+            this.photoLoadError = true;
+        }
+    });
+}
+
+// Abrir fotografía ampliada
+openPhotoViewer(photo: PhotoEvent): void {
+    this.galleryIndex = this.photos.findIndex(
+        currentPhoto => currentPhoto.id === photo.id
+    );
+
+    if (this.galleryIndex === -1) {
+        this.galleryIndex = 0;
+    }
+
+    this.selectedGalleryPhoto = this.photos[this.galleryIndex];
+    this.showPhotoViewer = true;
+    this.mainPhotoError = null;
+}
+
+// Cerrar fotografía ampliada
+closePhotoViewer(): void {
+    this.showPhotoViewer = false;
+    this.selectedGalleryPhoto = null;
+    this.galleryIndex = 0;
+    this.galleryStartX = null;
+    this.galleryStartY = null;
+}
+
+// Iniciar desplazamiento
+startGallerySwipe(event: PointerEvent): void {
+    if (this.photos.length <= 1) return;
+
+    // Evitar arrastre con botones distintos al izquierdo.
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+        return;
+    }
+
+    this.galleryStartX = event.clientX;
+    this.galleryStartY = event.clientY;
+
+    const element = event.currentTarget as HTMLElement;
+
+    element.setPointerCapture(event.pointerId);
+}
+
+// Finalizar desplazamiento
+endGallerySwipe(event: PointerEvent): void {
+    if (this.galleryStartX === null || this.galleryStartY === null) {
+        return;
+    }
+
+    const differenceX = event.clientX - this.galleryStartX;
+    const differenceY = event.clientY - this.galleryStartY;
+
+    this.galleryStartX = null;
+    this.galleryStartY = null;
+
+    // Solo cambiar de fotografía si el movimiento fue horizontal.
+    if (
+        Math.abs(differenceX) < 50 ||
+        Math.abs(differenceX) < Math.abs(differenceY) * 1.2
+    ) {
+        return;
+    }
+
+    if (differenceX < 0) {
+        this.nextGalleryPhoto();
+    } else {
+        this.previousGalleryPhoto();
+    }
+}
+
+// Fotografía siguiente
+nextGalleryPhoto(): void {
+    if (this.galleryIndex >= this.photos.length - 1) {
+        return;
+    }
+
+    this.galleryIndex++;
+    this.selectedGalleryPhoto = this.photos[this.galleryIndex];
+    this.mainPhotoError = null;
+}
+
+// Fotografía anterior
+previousGalleryPhoto(): void {
+    if (this.galleryIndex <= 0) {
+        return;
+    }
+
+    this.galleryIndex--;
+    this.selectedGalleryPhoto = this.photos[this.galleryIndex];
+    this.mainPhotoError = null;
+}
+
+cancelGallerySwipe(): void {
+    this.galleryStartX = null;
+    this.galleryStartY = null;
+}
+
+// Establecer fotografía principal
+setMainPhoto(photo: PhotoEvent): void {
+    if (!this.cultivation?.id || this.savingMainPhoto) {
+        return;
+    }
+
+    this.savingMainPhoto = true;
+    this.mainPhotoError = null;
+
+    this.cultivationService
+        .setMainPhoto(this.cultivation.id, photo.id)
+        .subscribe({
+            next: (response) => {
+                this.cultivation!.mainPhotoId = response.fotoPrincipalId;
+                this.cultivation!.mainImage = response.imagenPrincipal;
+                this.cultivation!.mainThumbnail = response.miniaturaPrincipal;
+
+                // La imagen del cultivo también se actualiza.
+                this.cultivation!.image =
+                    response.miniaturaPrincipal || response.imagenPrincipal || '';
+
+                this.savingMainPhoto = false;
+                this.closePhotoViewer();
+            },
+            error: (error) => {
+                console.error('Error al seleccionar la fotografía principal:', error);
+                this.savingMainPhoto = false;
+                this.mainPhotoError = 'No se pudo establecer la fotografía principal.';
+            }
+        });
+}
+
+    // Quitar fotografía principal
+    removeMainPhoto(): void {
+        if (!this.cultivation?.id || this.savingMainPhoto) {
+            return;
+        }
+
+        this.savingMainPhoto = true;
+        this.mainPhotoError = null;
+
+        this.cultivationService
+            .removeMainPhoto(this.cultivation.id)
+            .subscribe({
+                next: () => {
+                    this.cultivation!.mainPhotoId = null;
+                    this.cultivation!.mainImage = null;
+                    this.cultivation!.mainThumbnail = null;
+                    this.cultivation!.image = '';
+
+                    this.savingMainPhoto = false;
+                    this.closePhotoViewer();
+                },
+                error: (error) => {
+                    console.error('Error al quitar la fotografía principal:', error);
+                    this.savingMainPhoto = false;
+                    this.mainPhotoError = 'No se pudo quitar la fotografía principal.';
+                }
+            });
+    }
+
+    // Seleccionar fotografía
+    onPhotoSelected(event: Event): void {
+
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            this.eventSaveError = 'Debes seleccionar una imagen válida.';
+            input.value = '';
+            return;
+        }
+
+        this.eventSaveError = null;
+
+        this.selectedPhoto = file;
+
+        if (this.photoPreview) {
+            URL.revokeObjectURL(this.photoPreview);
+        }
+
+        this.photoPreview = URL.createObjectURL(file);
+    }
+
+
+    // Limpiar fotografía seleccionada
+    clearSelectedPhoto(): void {
+
+        if (this.photoPreview) {
+            URL.revokeObjectURL(this.photoPreview);
+        }
+
+        this.selectedPhoto = null;
+        this.photoPreview = null;
+    }
+
+
+    savePhotoEvent(): void {
+
+        if (!this.cultivation?.id || !this.eventTitle.trim()) {
+            return;
+        }
+
+        if (!this.selectedPhoto) {
+            this.eventSaveError = 'Debes seleccionar una fotografía.';
+            return;
+        }
+
+        const cultivationId = this.cultivation.id;
+
+        this.savingEvent = true;
+        this.eventSaveError = null;
+
+        // Primero registramos el evento fotográfico.
+        this.cultivationEventService.createEvent({
+            cultivoId: cultivationId,
+            tipoEventoId: 4,
+            titulo: this.eventTitle.trim(),
+            descripcion: this.eventDescription.trim()
+        }).subscribe({
+
+            next: (createdEvent) => {
+
+                // Después subimos la fotografía asociada al evento.
+                this.uploadingPhoto = true;
+
+                this.photoEventService.uploadPhoto(
+                    createdEvent.id,
+                    this.selectedPhoto!,
+                    this.eventDescription
+                ).subscribe({
+
+                    next: () => {
+
+                        this.savingEvent = false;
+                        this.uploadingPhoto = false;
+
+                        this.eventTitle = '';
+                        this.eventDescription = '';
+
+                        this.clearSelectedPhoto();
+                        this.closeEventForm();
+
+                        this.loadEvents(cultivationId);
+
+                    },
+
+                    error: (error) => {
+
+                        console.error('Error al subir la fotografía:', error);
+
+                        this.savingEvent = false;
+                        this.uploadingPhoto = false;
+
+                        this.eventSaveError =
+                            'El evento se registró, pero no se pudo subir la fotografía. Puedes intentarlo nuevamente.';
+                    }
+
+                });
+
+            },
+
+            error: (error) => {
+
+                console.error('Error al registrar el evento fotográfico:', error);
+
+                this.savingEvent = false;
+
+                this.eventSaveError =
+                    'No se pudo registrar el evento fotográfico.';
+
+            }
+
+        });
+    }
 
 
 
