@@ -7,7 +7,7 @@
             <div class="mb-6 flex items-center justify-between">
                 <div>
                     <h2 class="text-2xl font-bold text-[#36523C]">
-                        Nuevo cultivo
+                        Agrega una planta
                     </h2>
                 </div>
 
@@ -21,8 +21,24 @@
 
             <form class="space-y-4">
 
+
+
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                    <label class=" block text-sm font-medium text-[#36523C]">
+                        Título
+                    </label>
+
+                    <input
+                        type="text"
+                        [(ngModel)]="nombrePersonalizado"
+                        name="nombrePersonalizado"
+                        placeholder="Ej. Chile que embona"
+                        class="w-full rounded-xl border border-gray-200 p-3">
+                </div>
+
+
+                <div>
+                    <label class="block text-sm font-medium text-[#36523C]">
                         Planta
                     </label>
 
@@ -62,22 +78,11 @@
                         }
                 </div>
 
-                <div>
-                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
-                        Nombre personalizado
-                    </label>
 
-                    <input
-                        type="text"
-                        [(ngModel)]="nombrePersonalizado"
-                        name="nombrePersonalizado"
-                        placeholder="Ej. Mi primer jitomate"
-                        class="w-full rounded-xl border border-gray-200 p-3">
-                </div>
 
                 <div>
                     <label class="mb-2 block text-sm font-medium text-[#36523C]">
-                        Fecha de siembra
+                        Fecha de siembra o registro
                     </label>
 
                     <input
@@ -88,7 +93,7 @@
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                    <label class="block text-sm font-medium text-[#36523C]">
                         Fecha estimada de cosecha
                     </label>
 
@@ -100,7 +105,7 @@
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                    <label class="block text-sm font-medium text-[#36523C]">
                         Estado del cultivo
                     </label>
 
@@ -118,7 +123,7 @@
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                    <label class="block text-sm font-medium text-[#36523C]">
                         Ubicación
                     </label>
 
@@ -131,7 +136,7 @@
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-[#36523C]">
+                    <label class="block text-sm font-medium text-[#36523C]">
                         Descripción
                     </label>
 
@@ -148,6 +153,7 @@
                 <!-- Fotografía inicial opcional -->
                 <div class="space-y-3">
 
+                @if(!photoPreview) {
                     <div>
                         <label class="mb-2 block text-sm font-medium text-[#36523C]">
                             Fotografía del cultivo
@@ -174,6 +180,7 @@
                                 class="hidden">
                         </label>
                     </div>
+                }
 
                     <!-- Vista previa -->
                     @if(photoPreview) {

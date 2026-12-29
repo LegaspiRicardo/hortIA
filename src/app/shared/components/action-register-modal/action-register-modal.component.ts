@@ -47,7 +47,7 @@ export class ActionRegisterModalComponent implements OnChanges {
     selectedPlantId: number | null = null;
 
     nombrePersonalizado = '';
-    fechaSiembra = '';
+    fechaSiembra: string = this.getCurrentDate();
     fechaEstimadaCosecha = '';
     estado = 'sembrado';
     ubicacion = '';
@@ -64,6 +64,19 @@ export class ActionRegisterModalComponent implements OnChanges {
     cultivationCreated = false;
 
     fechaActual = new Date().toLocaleDateString('en-CA');
+
+
+private getCurrentDate(): string {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
+
+
+
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['open']?.currentValue) {
