@@ -63,30 +63,46 @@ export class ActionRegisterModalComponent implements OnChanges {
     cultivationSaveError = false;
     cultivationCreated = false;
 
-    fechaActual = new Date().toLocaleDateString('en-CA');
+    private getCurrentDate(): string {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
 
 
-private getCurrentDate(): string {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
+    // Restablecer el formulario para registrar un nuevo cultivo.
+    private resetForm(): void {
 
-    return `${year}-${month}-${day}`;
-}
+        this.selectedPlantId = null;
 
+        this.nombrePersonalizado = '';
+        this.fechaSiembra = this.getCurrentDate();
+        this.fechaEstimadaCosecha = '';
 
+        this.estado = 'sembrado';
+        this.ubicacion = '';
+        this.descripcion = '';
 
+        this.clearSelectedPhoto();
+
+        this.photoSaveError = null;
+        this.cultivationSaveError = false;
+        this.cultivationCreated = false;
+        this.savingCultivation = false;
+    }
 
     ngOnChanges(changes: SimpleChanges): void {
+
         if (changes['open']?.currentValue) {
+
+            // Limpiar todos los campos al abrir el formulario.
+            this.resetForm();
+
+            // Cargar nuevamente el catálogo de plantas.
             this.loadPlants();
-
-            this.cultivationCreated = false;
-            this.cultivationSaveError = false;
-            this.photoSaveError = null;
-
-            this.clearSelectedPhoto();
         }
     }
 
@@ -108,7 +124,50 @@ private getCurrentDate(): string {
         });
     }
 
-    // Seleccionar fotografía inicial
+    // Cuando se selecciona otra planta.
+    onPlantChange(): void {
+        this.updateEstimatedHarvestDate();
+    }
+
+    // Cuando cambia la fecha de siembra.
+    onSowingDateChange(): void {
+        this.updateEstimatedHarvestDate();
+    }
+
+    // Calcular automáticamente la fecha estimada de cosecha.
+    private updateEstimatedHarvestDate(): void {
+
+        const selectedPlant = this.plants.find(
+            plant => plant.id === this.selectedPlantId
+        );
+
+        // Si no hay planta, días de cosecha o fecha de siembra,
+        // dejamos el campo vacío para permitir una fecha manual.
+        if (
+            !selectedPlant ||
+            selectedPlant.harvestDays == null ||
+            !this.fechaSiembra
+        ) {
+            this.fechaEstimadaCosecha = '';
+            return;
+        }
+
+        // Crear la fecha en horario local para evitar desfases.
+        const harvestDate = new Date(`${this.fechaSiembra}T00:00:00`);
+
+        // Sumar los días estimados de cosecha.
+        harvestDate.setDate(
+            harvestDate.getDate() + selectedPlant.harvestDays
+        );
+
+        const year = harvestDate.getFullYear();
+        const month = String(harvestDate.getMonth() + 1).padStart(2, '0');
+        const day = String(harvestDate.getDate()).padStart(2, '0');
+
+        this.fechaEstimadaCosecha = `${year}-${month}-${day}`;
+    }
+
+    // Seleccionar fotografía inicial.
     onPhotoSelected(event: Event): void {
         const input = event.target as HTMLInputElement;
         const file = input.files?.[0];
@@ -129,7 +188,7 @@ private getCurrentDate(): string {
         this.photoPreview = URL.createObjectURL(file);
     }
 
-    // Quitar fotografía seleccionada
+    // Quitar fotografía seleccionada.
     clearSelectedPhoto(): void {
         if (this.photoPreview) {
             URL.revokeObjectURL(this.photoPreview);
@@ -175,7 +234,6 @@ private getCurrentDate(): string {
             next: (response) => {
                 console.log('Cultivo registrado:', response);
 
-                // Si no seleccionó fotografía, terminamos normalmente.
                 if (!this.selectedPhoto) {
                     this.savingCultivation = false;
                     this.created.emit();
@@ -183,7 +241,6 @@ private getCurrentDate(): string {
                     return;
                 }
 
-                // Si seleccionó una fotografía, continuamos con su registro.
                 this.uploadInitialPhoto(response.id);
             },
 
@@ -197,7 +254,7 @@ private getCurrentDate(): string {
         });
     }
 
-    // Registrar y subir la fotografía inicial
+    // Registrar y subir la fotografía inicial.
     private uploadInitialPhoto(cultivationId: number): void {
 
         this.cultivationEventService.createEvent({
@@ -217,7 +274,6 @@ private getCurrentDate(): string {
 
                     next: (photo) => {
 
-                        // Establecer automáticamente la fotografía como principal.
                         this.cultivationService.setMainPhoto(
                             cultivationId,
                             photo.id
@@ -268,7 +324,6 @@ private getCurrentDate(): string {
         this.cultivationCreated = true;
         this.photoSaveError = message;
 
-        // El cultivo ya existe, así que actualizamos el listado.
         this.created.emit();
     }
 }

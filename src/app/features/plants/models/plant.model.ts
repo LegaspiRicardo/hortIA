@@ -4,12 +4,13 @@ export interface Plant {
     scientificName: string;
     image:string;
     cultivated:boolean;
+    harvestDays?: number | null; 
 }
 
 //Despues agregar más atributos
 //sun:string;
 //water:string;
 //temperature:string;
-//harvestDays:number; 
+//
 //family:string;
 //category:string;

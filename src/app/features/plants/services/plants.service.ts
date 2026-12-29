@@ -99,7 +99,8 @@ export class PlantsService {
                 name: plant.nombre,
                 scientificName: plant.nombreCientifico || '',
                 image: plant.imagen || '',
-                cultivated: false
+                cultivated: false,
+                harvestDays: plant.diasCosecha ?? null
             })))
         );
     }

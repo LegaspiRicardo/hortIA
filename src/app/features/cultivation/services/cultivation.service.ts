@@ -58,4 +58,14 @@ export class CultivationService {
             `${this.cultivationApiUrl}/${cultivationId}/foto-principal`
         );
     }
+
+
+    // Eliminación lógica de un cultivo
+    deleteCultivation(cultivationId: number): Observable<void> {
+        return this.http.delete<void>(
+            `${this.cultivationApiUrl}/${cultivationId}`
+        );
+    }
+
+
 }

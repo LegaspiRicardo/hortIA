@@ -74,14 +74,55 @@
                         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F4F8F2] text-xl">
 
                             <ng-container [ngSwitch]="event.codigoTipoEvento">
-                                <span *ngSwitchCase="'WATERING'">💧</span>
-                                <span *ngSwitchCase="'PEST'">🐛</span>
-                                <span *ngSwitchCase="'FERTILIZATION'">🌿</span>
-                                <span *ngSwitchCase="'PHOTO'">📷</span>
-                                <span *ngSwitchCase="'GROWING'">🌱</span>
-                                <span *ngSwitchCase="'HARVEST'">🧺</span>
-                                <span *ngSwitchCase="'NOTE'">📝</span>
-                                <span *ngSwitchDefault>🌼</span>
+
+                                <!-- Riego -->
+                                <img *ngSwitchCase="'WATERING'"
+                                    src="/gotaVerde.png"
+                                    class="w-10 h-10 object-contain"
+                                    alt="Riego">
+
+                                <!-- Plaga -->
+                                <img *ngSwitchCase="'PEST'"
+                                    src="/mariquita.png"
+                                    class="w-10 h-10 object-contain"
+                                    alt="Plaga">
+
+                                <!-- Fertilización -->
+                                <img *ngSwitchCase="'FERTILIZATION'"
+                                    src="/fertilizante.png"
+                                    class="w-10 h-10 object-contain"
+                                    alt="Fertilización">
+
+                                <!-- Fotografía -->
+                                <img *ngSwitchCase="'PHOTO'"
+                                    src="/camera.png"
+                                    class="w-10 h-10 object-contain"
+                                    alt="Fotografía">
+
+                                <!-- Crecimiento -->
+                                <img *ngSwitchCase="'GROWING'"
+                                    src="/plantaVerde.png"
+                                    class="w-10 h-10 object-contain"
+                                    alt="Crecimiento">
+
+                                <!-- Cosecha -->
+                                <img *ngSwitchCase="'HARVEST'"
+                                    src="/tijeras.png"
+                                    class="w-10 h-10 object-contain"
+                                    alt="Cosecha">
+
+                                <!-- Nota -->
+                                <img *ngSwitchCase="'NOTE'"
+                                    src="/sticky-note.png"
+                                    class="w-10 h-10 object-contain"
+                                    alt="Nota">
+
+                                <!-- Predeterminado -->
+                                <img *ngSwitchDefault
+                                    src="/plantaVerde.png"
+                                    class="w-10 h-10 object-contain"
+                                    alt="Actividad">
+
                             </ng-container>
 
                         </div>

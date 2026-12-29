@@ -126,10 +126,56 @@
 
                 <form class="space-y-3">
 
+
+                    <!-- Selector de fotografía -->
+                    <div *ngIf="selectedEventType === 'PHOTO'" class="space-y-3">
+
+                        <!-- Seleccionar imagen: solo aparece si no hay vista previa -->
+                        <label
+                            *ngIf="!photoPreview"
+                            class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#4F7D5C] bg-white p-6 transition hover:bg-green-50">
+
+                            <img src="/camera.png" alt="" class="h-12 w-12">
+
+                            <span class="mt-3 font-medium text-[#36523C]">
+                                Seleccionar imagen
+                            </span>
+
+                            <span class="mt-1 text-xs text-gray-500">
+                                Formatos JPG, PNG o WEBP
+                            </span>
+
+                            <input
+                                type="file"
+                                accept="image/*"
+                                (change)="onPhotoSelected($event)"
+                                class="hidden">
+                        </label>
+
+                        <!-- Vista previa: aparece cuando se selecciona una imagen -->
+                        <div *ngIf="photoPreview" class="relative">
+
+                            <img
+                                [src]="photoPreview"
+                                alt="Vista previa de fotografía"
+                                class="h-56 w-full rounded-2xl bg-white object-contain shadow">
+
+                            <button
+                                type="button"
+                                (click)="clearSelectedPhoto()"
+                                class="absolute right-2 top-2 rounded-full bg-red-500 px-3 py-2 text-sm font-semibold text-white shadow">
+                                Quitar imagen ✕
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
                     <!-- Título -->
                     <div>
                         <label class=" block text-sm font-medium text-[#36523C]">
-                            Título
+                            Título 
                         </label>
 
                         <input
@@ -158,55 +204,7 @@
 
 
 
-                    <!-- Selector de fotografía -->
-                    <div *ngIf="selectedEventType === 'PHOTO'" class="space-y-3">
 
-                        <label class="block text-sm font-medium text-[#36523C]">
-                            Selecciona una fotografía
-                        </label>
-
-                        <label
-                            class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#4F7D5C] bg-white p-6 transition hover:bg-green-50">
-
-                            <img src="/camera.png" alt="" class="h-12 w-12">
-
-                            <span class="mt-3 font-medium text-[#36523C]">
-                                Seleccionar imagen
-                            </span>
-
-                            <span class="mt-1 text-xs text-gray-500">
-                                Formatos JPG, PNG o WEBP
-                            </span>
-
-                            <input
-                                type="file"
-                                accept="image/*"
-                                (change)="onPhotoSelected($event)"
-                                class="hidden">
-                        </label>
-
-                        <!-- Vista previa -->
-                        <div *ngIf="photoPreview" class="relative">
-
-                            <img
-                                [src]="photoPreview"
-                                alt="Vista previa de fotografía"
-                                class="h-56 w-full rounded-2xl bg-white object-contain shadow">
-
-                            <button
-                                type="button"
-                                (click)="clearSelectedPhoto()"
-                                class="absolute right-2 top-2 rounded-full bg-red-500 px-3 py-2 text-sm font-semibold text-white shadow">
-                                Quitar imagen ✕
-                            </button>
-
-                        </div>
-
-                        <p *ngIf="selectedPhoto" class="text-xs text-gray-500">
-                            {{ selectedPhoto.name }}
-                        </p>
-
-                    </div>
 
 
 
@@ -446,15 +444,14 @@
                             class="rounded-xl bg-gray-200 px-5 py-2 text-gray-600 transition hover:bg-gray-300">
                             Cancelar
                         </button>
-
                         <button
                             type="button"
                             (click)="saveEvent()"
-                            [disabled]="savingEvent || !eventTitle.trim()"
+                            [disabled]="savingEvent || uploadingPhoto || (selectedEventType === 'PHOTO' && !selectedPhoto) || (selectedEventType !== 'PHOTO' && !eventTitle.trim())"
                             class="rounded-xl bg-[#4F7D5C] px-5 py-2 text-white transition hover:bg-[#36523C] disabled:opacity-50">
 
-                            {{  uploadingPhoto ? 'Subiendo fotografía...' :
-                                 savingEvent ? 'Guardando...' : 'Guardar' }}
+                            {{ uploadingPhoto ? 'Subiendo fotografía...' :
+                            savingEvent ? 'Guardando...' : 'Guardar' }}
 
                         </button>
 
@@ -615,6 +612,74 @@
 
                     </button>
 
+
+                    <!-- Eliminar fotografía -->
+                    <div class="border-t border-white/20 pt-4">
+
+                        <button
+                            *ngIf="!showDeletePhotoConfirmation"
+                            type="button"
+                            (click)="showDeletePhotoConfirmation = true; deletePhotoError = null"
+                            [disabled]="deletingPhoto"
+                            class="w-full rounded-xl border border-red-400 bg-transparent py-3 font-semibold text-red-300 transition hover:bg-red-500 hover:text-white disabled:opacity-50">
+
+                            Eliminar fotografía
+
+                        </button>
+
+                        <!-- Confirmación de eliminación -->
+                        <div
+                            *ngIf="showDeletePhotoConfirmation"
+                            class="rounded-2xl border border-red-400/40 bg-white/10 p-4">
+
+                            <h3 class="text-center font-semibold text-white">
+                                ¿Eliminar esta fotografía?
+                            </h3>
+
+                            <p class="mt-2 text-center text-sm text-gray-300">
+                                También se eliminará su registro de actividad.
+                                Esta acción no se puede deshacer.
+                            </p>
+
+                            <div class="mt-4 flex gap-3">
+
+                                <button
+                                    type="button"
+                                    (click)="showDeletePhotoConfirmation = false; deletePhotoError = null"
+                                    [disabled]="deletingPhoto"
+                                    class="flex-1 rounded-xl bg-white/20 py-3 font-medium text-white disabled:opacity-50">
+
+                                    Cancelar
+
+                                </button>
+
+                                <button
+                                    type="button"
+                                    (click)="deleteSelectedPhoto()"
+                                    [disabled]="deletingPhoto"
+                                    class="flex-1 rounded-xl bg-red-600 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-50">
+
+                                    {{ deletingPhoto ? 'Eliminando...' : 'Sí, eliminar' }}
+
+                                </button>
+
+                            </div>
+
+                            <p
+                                *ngIf="deletePhotoError"
+                                class="mt-3 text-center text-sm text-red-300">
+
+                                {{ deletePhotoError }}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+
+                    
                     <p
                         *ngIf="mainPhotoError"
                         class="text-center text-sm text-red-300">
@@ -623,6 +688,8 @@
 
                     </p>
 
+
+                    
                 </div>
 
             </div>
@@ -633,9 +700,27 @@
 
         <!-- Timeline -->
         <section class="mt-10 px-6">
-            <h2 class="mb-5 text-xl font-semibold text-[#36523C]">
-                Actividad reciente
-            </h2>
+            <div class="flex">
+                    <h2 class="mb-5 text-xl font-semibold text-[#36523C]">
+                        Actividad reciente
+                    </h2>
+
+            <button
+                type="button"
+                (click)="goToHistory()"
+                class=" py-3 font-semibold text-[#4F7D5C] hover:text-white ml-auto text-sm">
+                Ver más 
+            </button>
+
+
+            </div>
+            
+
+
+
+
+
+
 
             <!-- Cargando -->
             <div *ngIf="loadingEvents" class="py-6 text-center text-gray-500">
@@ -714,26 +799,68 @@
         </section>
 
 
-        <!-- Ver historial completo -->
-        <section class="px-6 mt-4">
+        <!-- Eliminar cultivo -->
+        <section class="mt-8 border-t border-gray-200 px-6 pb-12 pt-8">
+
+
             <button
                 type="button"
-                (click)="goToHistory()"
-                class="w-full rounded-xl border border-[#4F7D5C] py-3 font-semibold text-[#4F7D5C] transition hover:bg-[#4F7D5C] hover:text-white">
-                Ver más actividades
+                (click)="showDeleteConfirmation = true"
+                [disabled]="deletingCultivation"
+                class="mt-5 w-full rounded-2xl border border-red-200 bg-white py-4 font-semibold text-red-600 shadow-sm transition hover:bg-red-50 disabled:opacity-50">
+
+                Eliminar cultivo
+
             </button>
+
+            <!-- Confirmación -->
+            <div
+                *ngIf="showDeleteConfirmation"
+                class="mt-4 rounded-2xl border border-red-200 bg-red-50 p-5">
+
+                <h3 class="font-semibold text-red-700">
+                    ¿Estas segur@ que quieres eliminarlo?
+                </h3>
+
+                <p class="mt-2 text-sm text-red-600">
+                    {{ cultivation.nickname }} dejará de aparecer en tus cultivos.
+                </p>
+
+                <div class="mt-5 flex gap-3">
+
+                    <button
+                        type="button"
+                        (click)="showDeleteConfirmation = false"
+                        [disabled]="deletingCultivation"
+                        class="flex-1 rounded-xl bg-white py-3 font-medium text-gray-600 shadow-sm disabled:opacity-50">
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="button"
+                        (click)="deleteCultivation()"
+                        [disabled]="deletingCultivation"
+                        class="flex-1 rounded-xl bg-red-600 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-50">
+
+                        {{ deletingCultivation ? 'Eliminando...' : 'Sí, eliminar' }}
+
+                    </button>
+
+                </div>
+
+                <p
+                    *ngIf="deleteCultivationError"
+                    class="mt-3 text-sm text-red-700">
+
+                    {{ deleteCultivationError }}
+
+                </p>
+
+            </div>
+
         </section>
-
-
-
-        <section class="mt-12 px-6 pb-10">
-            <button
-                class="w-full rounded-2xl bg-[#4F7D5C] py-4 text-lg font-semibold text-white shadow-lg transition hover:scale-[1.02]">
-                Registrar actividad
-            </button>
-        </section>
-
-
 
 
 
