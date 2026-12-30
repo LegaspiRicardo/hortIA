@@ -1,16 +1,10 @@
 
-import {
-    Component,
-    Input,
-    Output,
-    EventEmitter,
-    OnChanges,
-    SimpleChanges,
-    inject
-} from '@angular/core';
-
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, inject} from '@angular/core';
+import { OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
+import { Subject, of, debounceTime, distinctUntilChanged, switchMap, catchError, finalize } from 'rxjs';
 
 import { PlantsService } from '../../../features/plants/services/plants.service';
 import { Plant } from '../../../features/plants/models/plant.model';
@@ -27,7 +21,7 @@ import { PhotoEventService } from '../../../features/cultivation/services/photo-
     imports: [CommonModule, FormsModule],
     templateUrl: './action-register-modal.component.html'
 })
-export class ActionRegisterModalComponent implements OnChanges {
+export class ActionRegisterModalComponent implements OnChanges, OnInit, OnDestroy {
 
     @Input() open = false;
 
@@ -45,6 +39,12 @@ export class ActionRegisterModalComponent implements OnChanges {
     plantLoadError = false;
 
     selectedPlantId: number | null = null;
+    selectedPlant: Plant | null = null;
+
+    plantSearchTerm = '';
+    showPlantResults = false;
+
+    private plantSearchSubject = new Subject<string>();
 
     nombrePersonalizado = '';
     fechaSiembra: string = this.getCurrentDate();
@@ -63,6 +63,71 @@ export class ActionRegisterModalComponent implements OnChanges {
     cultivationSaveError = false;
     cultivationCreated = false;
 
+
+
+    ngOnInit(): void {
+        this.plantSearchSubject.pipe(
+            debounceTime(300),
+            distinctUntilChanged(),
+
+            switchMap(term => {
+                const query = term.trim();
+
+                if (query.length < 2) {
+                    this.loadingPlants = false;
+                    this.plantLoadError = false;
+                    this.plants = [];
+                    return of([]);
+                }
+
+                this.loadingPlants = true;
+                this.plantLoadError = false;
+
+                return this.plantsService.searchPlants(query).pipe(
+                    catchError(error => {
+                        console.error('Error al buscar plantas:', error);
+                        this.plantLoadError = true;
+                        return of([]);
+                    })
+                );
+            })
+        ).subscribe(plants => {
+            this.plants = plants;
+            this.loadingPlants = false;
+        });
+    }
+
+    ngOnDestroy(): void {
+        this.plantSearchSubject.complete();
+    }
+
+    onPlantSearchChange(value: string): void {
+        this.plantSearchTerm = value;
+
+        // Si modifica el texto, deja de estar seleccionada la planta anterior.
+        this.selectedPlant = null;
+        this.selectedPlantId = null;
+        this.fechaEstimadaCosecha = '';
+
+        this.showPlantResults = value.trim().length >= 2;
+
+        this.plantSearchSubject.next(value);
+    }
+
+    selectPlant(plant: Plant): void {
+        this.selectedPlant = plant;
+        this.selectedPlantId = plant.id;
+
+        this.plantSearchTerm = plant.name;
+        this.plants = [plant];
+
+        this.showPlantResults = false;
+
+        this.updateEstimatedHarvestDate();
+    }
+
+
+
     private getCurrentDate(): string {
         const today = new Date();
         const year = today.getFullYear();
@@ -75,13 +140,18 @@ export class ActionRegisterModalComponent implements OnChanges {
 
     // Restablecer el formulario para registrar un nuevo cultivo.
     private resetForm(): void {
-
         this.selectedPlantId = null;
+        this.selectedPlant = null;
+
+        this.plantSearchTerm = '';
+        this.plants = [];
+        this.showPlantResults = false;
+        this.loadingPlants = false;
+        this.plantLoadError = false;
 
         this.nombrePersonalizado = '';
         this.fechaSiembra = this.getCurrentDate();
         this.fechaEstimadaCosecha = '';
-
         this.estado = 'sembrado';
         this.ubicacion = '';
         this.descripcion = '';
@@ -100,33 +170,7 @@ export class ActionRegisterModalComponent implements OnChanges {
 
             // Limpiar todos los campos al abrir el formulario.
             this.resetForm();
-
-            // Cargar nuevamente el catálogo de plantas.
-            this.loadPlants();
         }
-    }
-
-    loadPlants(): void {
-        this.loadingPlants = true;
-        this.plantLoadError = false;
-
-        this.plantsService.getPlantsFromApi().subscribe({
-            next: (plants) => {
-                this.plants = plants;
-                this.loadingPlants = false;
-            },
-            error: (error) => {
-                console.error('Error al cargar las plantas:', error);
-                this.plants = [];
-                this.plantLoadError = true;
-                this.loadingPlants = false;
-            }
-        });
-    }
-
-    // Cuando se selecciona otra planta.
-    onPlantChange(): void {
-        this.updateEstimatedHarvestDate();
     }
 
     // Cuando cambia la fecha de siembra.
@@ -136,13 +180,8 @@ export class ActionRegisterModalComponent implements OnChanges {
 
     // Calcular automáticamente la fecha estimada de cosecha.
     private updateEstimatedHarvestDate(): void {
+        const selectedPlant = this.selectedPlant;
 
-        const selectedPlant = this.plants.find(
-            plant => plant.id === this.selectedPlantId
-        );
-
-        // Si no hay planta, días de cosecha o fecha de siembra,
-        // dejamos el campo vacío para permitir una fecha manual.
         if (
             !selectedPlant ||
             selectedPlant.harvestDays == null ||
@@ -152,10 +191,8 @@ export class ActionRegisterModalComponent implements OnChanges {
             return;
         }
 
-        // Crear la fecha en horario local para evitar desfases.
         const harvestDate = new Date(`${this.fechaSiembra}T00:00:00`);
 
-        // Sumar los días estimados de cosecha.
         harvestDate.setDate(
             harvestDate.getDate() + selectedPlant.harvestDays
         );
@@ -326,4 +363,11 @@ export class ActionRegisterModalComponent implements OnChanges {
 
         this.created.emit();
     }
+
+
+
+
+
+
+
 }

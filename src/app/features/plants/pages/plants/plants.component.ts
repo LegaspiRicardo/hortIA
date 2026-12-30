@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+
+import { Component, inject, OnInit } from '@angular/core';
 
 import { BottomNavbarComponent } from '../../../../shared/components/bottom-navbar/bottom-navbar.component';
 import { FloatingMenuComponent } from '../../../../shared/components/floating-menu/floating-menu.component';
@@ -20,27 +21,33 @@ import { Plant } from '../../models/plant.model';
     ],
     templateUrl: './plants.component.html'
 })
-export class PlantsComponent {
+export class PlantsComponent implements OnInit {
 
     private service = inject(PlantsService);
 
-    plants = this.service.getPlants();
+    plants: Plant[] = [];
 
     showModal = false;
 
     selectedIndex = 0;
 
-    openPlant(index: number) {
+    ngOnInit(): void {
+        this.service.getPlantsFromApi().subscribe({
+            next: (plants) => {
+                this.plants = plants;
+            },
+            error: (error) => {
+                console.error('Error al cargar las plantas:', error);
+            }
+        });
+    }
 
+    openPlant(index: number): void {
         this.selectedIndex = index;
         this.showModal = true;
-
     }
 
-    closePlant() {
-
+    closePlant(): void {
         this.showModal = false;
-
     }
-
 }
