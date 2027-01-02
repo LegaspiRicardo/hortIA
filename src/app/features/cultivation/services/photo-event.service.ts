@@ -54,26 +54,41 @@ export class PhotoEventService {
 
 
     getPhotosByCultivation(cultivationId: number): Observable<PhotoEvent[]> {
+
         return this.http.get<any[]>(
             `http://localhost:8080/api/eventos/cultivo/${cultivationId}`
         ).pipe(
-            map(events => events
-                .filter(event => event.codigoTipoEvento === 'PHOTO')
-                .map(event => event.id)
+
+            map(events =>
+                events
+                    .filter(event =>
+                        event.codigoTipoEvento === 'PHOTO' ||
+                        event.codigoTipoEvento === 'HARVEST'
+                    )
+                    .map(event => event.id)
             ),
+
             switchMap(eventIds => {
+
                 if (eventIds.length === 0) {
                     return of([] as PhotoEvent[]);
                 }
 
                 return forkJoin(
-                    eventIds.map(eventId => this.getPhotosByEvent(eventId))
-                ).pipe(
-                    map(photoGroups =>
-                        photoGroups.flat().sort(
-                            (a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime()
-                        )
+                    eventIds.map(eventId =>
+                        this.getPhotosByEvent(eventId)
                     )
+                ).pipe(
+
+                    map(photoGroups =>
+                        photoGroups
+                            .flat()
+                            .sort((a, b) =>
+                                new Date(b.fecha).getTime() -
+                                new Date(a.fecha).getTime()
+                            )
+                    )
+
                 );
             })
         );

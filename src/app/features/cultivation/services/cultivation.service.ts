@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { Cultivation } from '../models/cultivation.model';
 import { CultivationRequest } from '../models/cultivation-request.model';
+import { Cultivation, GrowthStage } from '../models/cultivation.model';
 
 @Injectable({
     providedIn: 'root'
@@ -25,6 +25,7 @@ export class CultivationService {
                 nickname: cultivation.nombrePersonalizado || cultivation.nombrePlanta,
                 image: cultivation.miniaturaPrincipal || cultivation.imagenPrincipal || '',
                 place: cultivation.ubicacion || 'Maceta',
+                estado: cultivation.estado || 'sembrado',
                 sowingDate: cultivation.fechaSiembra,
                 lastWatering: undefined,
 
@@ -34,6 +35,18 @@ export class CultivationService {
             }))
                 .sort((a, b) => b.id - a.id)
             )
+        );
+    }
+
+    // Actualizar etapa de crecimiento del cultivo
+    updateGrowthStage(
+        cultivationId: number,
+        estado: GrowthStage
+    ): Observable<any> {
+
+        return this.http.put<any>(
+            `${this.cultivationApiUrl}/${cultivationId}/etapa`,
+            { estado }
         );
     }
 

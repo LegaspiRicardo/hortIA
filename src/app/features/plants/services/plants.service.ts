@@ -24,14 +24,14 @@ export class PlantsService {
         };
     }
 
-    // Obtener todas las plantas (se conserva para otros componentes)
+    // Obtener todas las plantas
     getPlantsFromApi(): Observable<Plant[]> {
         return this.http.get<any[]>(this.apiUrl).pipe(
             map(plants => plants.map(plant => this.mapPlant(plant)))
         );
     }
 
-    // Buscar plantas en el backend con paginación
+    // Buscar plantas por nombre (autocomplete)
     searchPlants(nombre: string): Observable<Plant[]> {
         return this.http.get<any>(
             `${this.apiUrl}/filtrar-paginadas`,
@@ -52,4 +52,32 @@ export class PlantsService {
         );
     }
 
+    // Filtrar plantas por nombre y categoría
+    filterPlants(nombre: string, categoria: string): Observable<Plant[]> {
+
+        const params: Record<string, string> = {
+            page: '0',
+            size: '1000',
+            sort: 'nombre,asc'
+        };
+
+        if (nombre.trim()) {
+            params['nombre'] = nombre.trim();
+        }
+
+        if (categoria && categoria !== 'todas') {
+            params['categoria'] = categoria;
+        }
+
+        return this.http.get<any>(
+            `${this.apiUrl}/filtrar-paginadas`,
+            { params }
+        ).pipe(
+            map(response =>
+                (response.content || []).map((plant: any) =>
+                    this.mapPlant(plant)
+                )
+            )
+        );
+    }
 }

@@ -1,3 +1,12 @@
+
+export type GrowthStage =
+    | 'sembrado'
+    | 'crecimiento'
+    | 'floracion'
+    | 'fructificacion'
+    | 'cosecha'
+    | 'finalizado';
+
 export interface Cultivation {
 
     id: number;
@@ -13,6 +22,5 @@ export interface Cultivation {
     mainPhotoId?: number | null;
     mainImage?: string | null;
     mainThumbnail?: string | null;
+    estado: GrowthStage;
 }
-
-

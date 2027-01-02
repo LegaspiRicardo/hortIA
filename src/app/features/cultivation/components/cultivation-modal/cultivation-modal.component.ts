@@ -12,7 +12,6 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { Cultivation } from '../../models/cultivation.model';
 import { CultivationEvent } from '../../models/cultivation-event.model';
 import { CultivationEventService } from '../../services/cultivation-event.service';
 import { CultivationService } from '../../services/cultivation.service';
@@ -29,6 +28,8 @@ import { FertilizationEventService } from '../../../fertilizers/services/fertili
 
 import { PhotoEvent } from '../../models/photo-event.model';
 import { PhotoEventService } from '../../services/photo-event.service';
+
+import { Cultivation, GrowthStage } from '../../models/cultivation.model';
 
 
 @Component({
@@ -96,19 +97,76 @@ export class CultivationModalComponent implements OnChanges {
     // Animación de riego
     isBouncing = false;
     showToast = false;
-
+    wateringSaving = false;
 
     // Eliminación de fotografías
     showDeletePhotoConfirmation = false;
     deletingPhoto = false;
     deletePhotoError: string | null = null;
 
+    harvestWantsPhoto = false;
 
+    // ID de cosecha ya creada, pendiente de subir su fotografía.
+    // Evita duplicar el evento si falla la subida.
+    harvestEventIdPendingPhoto: number | null = null;
 
     // Eliminación del cultivo
     showDeleteConfirmation = false;
     deletingCultivation = false;
     deleteCultivationError: string | null = null;
+
+
+
+    // Etapas de crecimiento
+    selectedGrowthStage: GrowthStage = 'sembrado';
+    savingGrowthStage = false;
+
+    growthStages: {
+        value: GrowthStage;
+        label: string;
+        description: string;
+    }[] = [
+        {
+            value: 'sembrado',
+            label: 'Sembrado',
+            description: 'La planta acaba de ser sembrada.'
+        },
+        {
+            value: 'crecimiento',
+            label: 'Crecimiento',
+            description: 'La planta desarrolla hojas y tallos.'
+        },
+        {
+            value: 'floracion',
+            label: 'Floración',
+            description: 'Comienzan a aparecer las flores.'
+        },
+        {
+            value: 'fructificacion',
+            label: 'Fructificación',
+            description: 'La planta comienza a producir frutos.'
+        },
+        {
+            value: 'cosecha',
+            label: 'Cosecha',
+            description: 'Los frutos están listos para recolectarse.'
+        },
+        {
+            value: 'finalizado',
+            label: 'Finalizado',
+            description: 'El ciclo de cultivo ha terminado.'
+        }
+    ];
+
+
+
+
+
+
+
+
+
+
 
     // Inputs
     @Input() open = false;
@@ -246,6 +304,21 @@ export class CultivationModalComponent implements OnChanges {
         this.selectedEventType = eventType;
         this.showEventForm = true;
 
+        this.eventTitle = '';
+        this.eventDescription = '';
+        this.eventSaveError = null;
+
+        this.clearSelectedPhoto();
+
+        this.harvestWantsPhoto = false;
+        this.harvestEventIdPendingPhoto = null;
+
+        // Inicializar la etapa de crecimiento con el estado actual.
+        if (eventType === 'GROWING' && this.cultivation) {
+            this.selectedGrowthStage =
+                this.cultivation.estado || 'sembrado';
+        }
+
         if (eventType === 'PEST') {
             this.resetPestForm();
             this.loadPests();
@@ -262,7 +335,13 @@ export class CultivationModalComponent implements OnChanges {
         this.showEventForm = false;
         this.selectedEventType = '';
         this.eventSaveError = null;
+        this.clearSelectedPhoto();
+        this.harvestWantsPhoto = false;
+        this.harvestEventIdPendingPhoto = null;
     }
+
+
+
     saveEvent(): void {
 
         if (!this.cultivation?.id) {
@@ -270,6 +349,12 @@ export class CultivationModalComponent implements OnChanges {
         }
 
         this.eventSaveError = null;
+
+        // Crecimiento: actualiza etapa y registra evento en backend.
+        if (this.selectedEventType === 'GROWING') {
+            this.saveGrowthStage();
+            return;
+        }
 
         // Fumigación
         if (this.selectedEventType === 'PEST') {
@@ -291,13 +376,36 @@ export class CultivationModalComponent implements OnChanges {
             return;
         }
 
-        // Fotografía: el título es opcional.
+        // Fotografía independiente: el título es opcional.
         if (this.selectedEventType === 'PHOTO') {
             this.savePhotoEvent();
             return;
         }
 
-        // Para los demás eventos, el título sigue siendo obligatorio.
+        // Cosecha: fotografía opcional.
+        if (this.selectedEventType === 'HARVEST') {
+
+            if (!this.eventTitle.trim()) {
+                this.eventSaveError =
+                    'Debes escribir un título para la cosecha.';
+                return;
+            }
+
+            if (
+                this.harvestWantsPhoto &&
+                !this.selectedPhoto &&
+                this.harvestEventIdPendingPhoto === null
+            ) {
+                this.eventSaveError =
+                    'Seleccionaste agregar una fotografía, pero aún no has elegido una imagen.';
+                return;
+            }
+
+            this.saveHarvestEvent();
+            return;
+        }
+
+        // Otros eventos: Crecimiento y Nota.
         if (!this.eventTitle.trim()) {
             return;
         }
@@ -343,11 +451,164 @@ export class CultivationModalComponent implements OnChanges {
                 console.error('Error al guardar el evento:', error);
 
                 this.savingEvent = false;
-                this.eventSaveError = 'No se pudo guardar el evento.';
+                this.eventSaveError =
+                    'No se pudo guardar el evento.';
             }
 
         });
     }
+
+    // ==========================================
+    // COSECHA CON FOTOGRAFÍA OPCIONAL
+    // ==========================================
+
+    saveHarvestEvent(): void {
+
+        if (!this.cultivation?.id || !this.eventTitle.trim()) {
+            return;
+        }
+
+        const cultivationId = this.cultivation.id;
+
+        this.savingEvent = true;
+        this.eventSaveError = null;
+
+        // Si la cosecha ya existe, no crear otro evento.
+        // Solamente reintentar la fotografía.
+        if (this.harvestEventIdPendingPhoto !== null) {
+
+            if (!this.harvestWantsPhoto) {
+                this.savingEvent = false;
+                this.harvestEventIdPendingPhoto = null;
+
+                this.eventTitle = '';
+                this.eventDescription = '';
+
+                this.closeEventForm();
+                this.loadEvents(cultivationId);
+                return;
+            }
+
+            this.uploadHarvestPhoto(
+                this.harvestEventIdPendingPhoto,
+                cultivationId
+            );
+
+            return;
+        }
+
+        // Crear el evento HARVEST.
+        this.cultivationEventService.createEvent({
+
+            cultivoId: cultivationId,
+            tipoEventoId: 6,
+            titulo: this.eventTitle.trim(),
+            descripcion: this.eventDescription.trim()
+
+        }).subscribe({
+
+            next: (createdEvent) => {
+
+                // Si no quiere fotografía, terminar.
+                if (!this.harvestWantsPhoto) {
+
+                    this.savingEvent = false;
+
+                    this.eventTitle = '';
+                    this.eventDescription = '';
+
+                    this.closeEventForm();
+                    this.loadEvents(cultivationId);
+
+                    return;
+                }
+
+                // Guardar ID para permitir reintentar la subida.
+                this.harvestEventIdPendingPhoto = createdEvent.id;
+
+                this.uploadHarvestPhoto(
+                    createdEvent.id,
+                    cultivationId
+                );
+            },
+
+            error: (error) => {
+
+                console.error('Error al registrar la cosecha:', error);
+
+                this.savingEvent = false;
+                this.eventSaveError =
+                    'No se pudo registrar el evento de cosecha.';
+            }
+
+        });
+    }
+
+    // Subir fotografía asociada a una cosecha existente.
+    private uploadHarvestPhoto(
+        eventId: number,
+        cultivationId: number
+    ): void {
+
+        if (!this.selectedPhoto) {
+            this.savingEvent = false;
+            this.eventSaveError =
+                'La cosecha ya está registrada, pero debes seleccionar una fotografía para completar la subida.';
+            return;
+        }
+
+        this.uploadingPhoto = true;
+
+        this.photoEventService.uploadPhoto(
+            eventId,
+            this.selectedPhoto,
+            this.eventDescription
+        ).subscribe({
+
+            next: () => {
+
+                this.savingEvent = false;
+                this.uploadingPhoto = false;
+
+                this.eventTitle = '';
+                this.eventDescription = '';
+
+                this.harvestEventIdPendingPhoto = null;
+
+                this.closeEventForm();
+
+                this.loadEvents(cultivationId);
+                this.loadPhotos(cultivationId);
+            },
+
+            error: (error) => {
+
+                console.error(
+                    'Error al subir la fotografía de cosecha:',
+                    error
+                );
+
+                this.savingEvent = false;
+                this.uploadingPhoto = false;
+
+                this.eventSaveError =
+                    'La cosecha ya se registró, pero no se pudo subir la fotografía. Puedes volver a pulsar Guardar para reintentar sin duplicar la cosecha.';
+            }
+
+        });
+    }
+
+
+
+    onHarvestPhotoOptionChange(wantsPhoto: boolean): void {
+
+    this.harvestWantsPhoto = wantsPhoto;
+
+    if (!wantsPhoto) {
+        this.clearSelectedPhoto();
+    }
+
+}
 
     // ==========================================
     // PLAGAS
@@ -941,24 +1202,136 @@ export class CultivationModalComponent implements OnChanges {
     }
 
 
+
     // ==========================================
-    // ANIMACIÓN DE RIEGO
+    // REGISTRO DE RIEGO
     // ==========================================
 
     triggerBounce(): void {
 
-        if (this.isBouncing) return;
+        if (
+            !this.cultivation?.id ||
+            this.wateringSaving ||
+            this.isBouncing
+        ) {
+            return;
+        }
 
-        this.isBouncing = true;
-        this.showToast = true;
+        const cultivationId = this.cultivation.id;
 
-        setTimeout(() => {
-            this.isBouncing = false;
-        }, 3500);
+        this.wateringSaving = true;
 
-        setTimeout(() => {
-            this.showToast = false;
-        }, 2500);
+        // Registrar directamente el evento WATERING.
+        this.cultivationEventService.createEvent({
+
+            cultivoId: cultivationId,
+            tipoEventoId: 1,
+            titulo: 'Riego',
+            descripcion: ''
+
+        }).subscribe({
+
+            next: () => {
+
+                this.wateringSaving = false;
+
+                // Mostrar animación y confirmación únicamente
+                // después de guardar correctamente.
+                this.isBouncing = true;
+                this.showToast = true;
+
+                // Actualizar la actividad reciente.
+                this.loadEvents(cultivationId);
+
+                setTimeout(() => {
+                    this.isBouncing = false;
+                }, 3500);
+
+                setTimeout(() => {
+                    this.showToast = false;
+                }, 2500);
+
+            },
+
+            error: (error) => {
+
+                this.wateringSaving = false;
+
+                console.error(
+                    'Error al registrar el riego:',
+                    error
+                );
+
+            }
+
+        });
     }
+
+
+
+
+    // ==========================================
+    // CRECIMIENTO
+    // ==========================================
+
+    saveGrowthStage(): void {
+
+        if (
+            !this.cultivation?.id ||
+            this.savingGrowthStage ||
+            this.selectedGrowthStage === this.cultivation.estado
+        ) {
+            return;
+        }
+
+        const cultivationId = this.cultivation.id;
+
+        this.savingGrowthStage = true;
+        this.eventSaveError = null;
+
+        this.cultivationService.updateGrowthStage(
+            cultivationId,
+            this.selectedGrowthStage
+        ).subscribe({
+
+            next: (response) => {
+
+                // Actualizar el estado local del cultivo.
+                this.cultivation!.estado = response.estado;
+
+                this.savingGrowthStage = false;
+
+                // Cerrar formulario y actualizar actividad reciente.
+                this.closeEventForm();
+                this.loadEvents(cultivationId);
+
+            },
+
+            error: (error) => {
+
+                console.error(
+                    'Error al actualizar la etapa de crecimiento:',
+                    error
+                );
+
+                this.savingGrowthStage = false;
+
+                this.eventSaveError =
+                    error.error?.message ||
+                    'No se pudo actualizar la etapa de crecimiento.';
+
+            }
+
+        });
+    }
+
+
+
+get currentGrowthStageLabel(): string {
+    return this.growthStages.find(
+        stage => stage.value === this.cultivation?.estado
+    )?.label || 'Sembrado';
+}
+
 
 }

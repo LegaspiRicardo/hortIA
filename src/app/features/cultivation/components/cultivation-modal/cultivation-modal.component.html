@@ -1,6 +1,8 @@
+
 @if(open && cultivation){
 <div class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm">
     <div class="h-[95vh] w-full overflow-y-auto rounded-t-3xl bg-[#F4F8F2]">
+
         <!-- Header -->
         <div class="sticky top-0 z-10 flex bg-[#F4F8F2] px-6 py-4">
             <div class="text-center mx-auto">
@@ -8,7 +10,7 @@
                     {{ cultivation.nickname }}
                 </h1>
 
-                <p class=" text-sm italic text-gray-500">
+                <p class="text-sm italic text-gray-500">
                     Desde el: <b>{{ cultivation.sowingDate }}</b>
                 </p>
             </div>
@@ -25,89 +27,88 @@
                     [alt]="cultivation.plantName"
                     class="h-72 w-full rounded-3xl object-cover shadow-lg">
 
-                <!-- Botón de Gota Verde -->
-                <button type="button" (click)="triggerBounce()" [ngClass]="{'animate-bounce': isBouncing}" class="absolute top-3 left-3 z-2 h-14 w-14 bg-stone-200 rounded-full p-2 shadow-md cursor-pointer
-                   hover:scale-110 active:scale-95 focus:outline-none">
-                    <img src="/gotaVerde.png" alt="Gota verde" class="h-full w-full object-contain pointer-events-none">
+                <!-- Botón de Riego -->
+                <button
+                    type="button"
+                    (click)="triggerBounce()"
+                    [ngClass]="{'animate-bounce': isBouncing}"
+                    class="absolute top-3 left-3 z-2 h-14 w-14 bg-stone-200 rounded-full p-2 shadow-md cursor-pointer hover:scale-110 active:scale-95 focus:outline-none">
+
+                    <img src="/gotaVerde.png" alt="Gota verde"
+                        class="h-full w-full object-contain pointer-events-none">
                 </button>
 
-                <!-- Toast Flotante Abajo -->
-                <div [ngClass]="showToast ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'"
-                    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center gap-2 w-8/12 
-           bg-[#36523C] text-white text-sm font-medium px-4 py-3 rounded-full shadow-xl 
-           transition-all duration-500 ease-out transform">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-400 shrink-0" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                <!-- Toast de riego -->
+                <div
+                    [ngClass]="showToast ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'"
+                    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center gap-2 w-8/12 bg-[#36523C] text-white text-sm font-medium px-4 py-3 rounded-full shadow-xl transition-all duration-500 ease-out transform">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        class="h-5 w-5 text-green-400 shrink-0"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
+
                     <span class="truncate">Riego registrado con éxito</span>
                 </div>
             </div>
         </section>
 
-        <!-- Acciones Rapidas -->
+        <!-- Acciones rápidas -->
         <section class="mt-4 px-6">
             <h2 class="mb-5 text-xl font-semibold text-[#36523C]">
                 Acciones rápidas
             </h2>
+
             <div class="grid grid-cols-3 gap-4">
+
                 <button (click)="openEventForm('PEST')"
                     class="rounded-3xl bg-[#4F7D5C] p-2 text-white shadow transition hover:scale-[1.03]">
                     <img src="/mariquita.png" alt="" class="h-12 w-12 mx-auto">
-                    <p class="mt-3  ">
-                        Fumigación
-                    </p>
+                    <p class="mt-3">Fumigación</p>
                 </button>
 
                 <button (click)="openEventForm('FERTILIZATION')"
                     class="rounded-3xl bg-white p-2 shadow transition hover:scale-[1.03]">
                     <img src="/fertilizante.png" alt="" class="h-12 w-12 mx-auto">
-                    <p class="mt-3  ">
-                        Fertilización
-                    </p>
+                    <p class="mt-3">Fertilización</p>
                 </button>
 
                 <button (click)="openEventForm('PHOTO')"
                     class="rounded-3xl bg-white p-2 shadow transition hover:scale-[1.03]">
                     <img src="/camera.png" alt="" class="w-12 h-12 mx-auto">
-                    <p class="mt-3  ">
-                        Fotografía
-                    </p>
+                    <p class="mt-3">Fotografía</p>
                 </button>
 
                 <button (click)="openEventForm('GROWING')"
                     class="rounded-3xl bg-white p-2 shadow transition hover:scale-[1.03]">
                     <img src="/sequence.png" alt="" class="h-12 w-12 mx-auto">
-                    <p class="mt-3  ">
-                        Crecimiento
-                    </p>
+                    <p class="mt-3">Crecimiento</p>
                 </button>
 
                 <button (click)="openEventForm('HARVEST')"
                     class="rounded-3xl bg-white p-2 shadow transition hover:scale-[1.03]">
                     <img src="tijeras.png" alt="" class="w-12 h-12 mx-auto">
-                    <p class="mt-3  ">
-                        Cosecha
-                    </p>
+                    <p class="mt-3">Cosecha</p>
                 </button>
 
                 <button (click)="openEventForm('NOTE')"
                     class="rounded-3xl bg-white p-2 shadow transition hover:scale-[1.03]">
                     <img src="sticky-note.png" alt="" class="w-12 h-12 mx-auto">
-                    <p class="mt-3  ">
-                        Crear Nota
-                    </p>
+                    <p class="mt-3">Crear Nota</p>
                 </button>
+
             </div>
         </section>
-
 
         <!-- Modal secundario: Formulario de evento -->
         <div *ngIf="showEventForm"
             class="absolute inset-0 z-50 flex items-center justify-center rounded-3xl bg-black/50 p-5">
+
             <section class="w-full max-w-md rounded-3xl bg-[#F4F8F2] p-6 shadow-2xl">
 
-                <div class="mb-6 flex items-center justify-between ">
+                <div class="mb-6 flex items-center justify-between">
                     <h2 class="text-xl font-semibold text-[#36523C]">
                         {{ selectedEventType === 'PEST' ? 'Plaga / Fumigación' :
                         selectedEventType === 'FERTILIZATION' ? 'Registrar fertilización' :
@@ -123,16 +124,12 @@
                     </button>
                 </div>
 
-
                 <form class="space-y-3">
 
-
-                    <!-- Selector de fotografía -->
+                    <!-- Selector de fotografía para PHOTO -->
                     <div *ngIf="selectedEventType === 'PHOTO'" class="space-y-3">
 
-                        <!-- Seleccionar imagen: solo aparece si no hay vista previa -->
-                        <label
-                            *ngIf="!photoPreview"
+                        <label *ngIf="!photoPreview"
                             class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#4F7D5C] bg-white p-6 transition hover:bg-green-50">
 
                             <img src="/camera.png" alt="" class="h-12 w-12">
@@ -145,41 +142,81 @@
                                 Formatos JPG, PNG o WEBP
                             </span>
 
-                            <input
-                                type="file"
-                                accept="image/*"
-                                (change)="onPhotoSelected($event)"
-                                class="hidden">
+                            <input type="file" accept="image/*"
+                                (change)="onPhotoSelected($event)" class="hidden">
                         </label>
 
-                        <!-- Vista previa: aparece cuando se selecciona una imagen -->
                         <div *ngIf="photoPreview" class="relative">
-
-                            <img
-                                [src]="photoPreview"
+                            <img [src]="photoPreview"
                                 alt="Vista previa de fotografía"
                                 class="h-56 w-full rounded-2xl bg-white object-contain shadow">
 
-                            <button
-                                type="button"
-                                (click)="clearSelectedPhoto()"
+                            <button type="button" (click)="clearSelectedPhoto()"
                                 class="absolute right-2 top-2 rounded-full bg-red-500 px-3 py-2 text-sm font-semibold text-white shadow">
                                 Quitar imagen ✕
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEPPER DE CRECIMIENTO -->
+                    <div *ngIf="selectedEventType === 'GROWING'" class="space-y-4">
+
+                        <p class="text-sm text-gray-600">
+                            Selecciona la etapa actual de tu cultivo.
+                        </p>
+
+                        <div class="space-y-2">
+
+                            <button
+                                *ngFor="let stage of growthStages; let i = index"
+                                type="button"
+                                (click)="selectedGrowthStage = stage.value"
+                                [ngClass]="selectedGrowthStage === stage.value
+                                    ? 'border-[#4F7D5C] bg-[#E5EFE3]'
+                                    : 'border-gray-200 bg-white'"
+                                class="flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition">
+
+                                <div
+                                    [ngClass]="selectedGrowthStage === stage.value
+                                        ? 'bg-[#4F7D5C] text-white'
+                                        : 'bg-gray-100 text-gray-500'"
+                                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-semibold">
+                                    {{ i + 1 }}
+                                </div>
+
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-semibold text-[#36523C]">
+                                        {{ stage.label }}
+                                    </p>
+
+                                    <p class="text-xs text-gray-500">
+                                        {{ stage.description }}
+                                    </p>
+                                </div>
+
+                                <div *ngIf="selectedGrowthStage === stage.value"
+                                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#4F7D5C] text-white">
+                                    ✓
+                                </div>
+
                             </button>
 
                         </div>
 
+                        <p class="text-xs text-gray-500">
+                            Etapa actual:
+                            <strong>{{ currentGrowthStageLabel }}</strong>
+                        </p>
+
                     </div>
 
-
                     <!-- Título -->
-                    <div>
-                        <label class=" block text-sm font-medium text-[#36523C]">
-                            Título 
+                    <div *ngIf="selectedEventType !== 'GROWING'">
+                        <label class="block text-sm font-medium text-[#36523C]">
+                            Título
                         </label>
 
-                        <input
-                            type="text"
+                        <input type="text"
                             placeholder="Escribe un título..."
                             [(ngModel)]="eventTitle"
                             name="eventTitle"
@@ -187,13 +224,12 @@
                     </div>
 
                     <!-- Descripción -->
-                    <div>
-                        <label class=" block text-sm font-medium text-[#36523C]">
+                    <div *ngIf="selectedEventType !== 'GROWING'">
+                        <label class="block text-sm font-medium text-[#36523C]">
                             Descripción
                         </label>
 
-                        <textarea
-                            rows="3"
+                        <textarea rows="3"
                             placeholder="Describe la actividad..."
                             [(ngModel)]="eventDescription"
                             name="eventDescription"
@@ -201,41 +237,72 @@
                         </textarea>
                     </div>
 
+                    <!-- Fotografía opcional para cosecha -->
+                    <div *ngIf="selectedEventType === 'HARVEST'"
+                        class="rounded-2xl p-2">
 
+                        <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#36523C]">
 
+                            <input type="checkbox"
+                                name="harvestWantsPhoto"
+                                [(ngModel)]="harvestWantsPhoto"
+                                (ngModelChange)="onHarvestPhotoOptionChange($event)"
+                                class="h-4 w-4 rounded border-gray-300 accent-[#4F7D5C]">
 
+                            Agregar fotografía
+                        </label>
+                    </div>
 
+                    <!-- Selector de fotografía para cosecha -->
+                    <div *ngIf="selectedEventType === 'HARVEST' && harvestWantsPhoto"
+                        class="space-y-3">
 
+                        <label *ngIf="!photoPreview"
+                            class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#4F7D5C] bg-white p-6 transition hover:bg-green-50">
 
+                            <img src="/camera.png" alt="" class="h-12 w-12">
 
+                            <span class="mt-3 font-medium text-[#36523C]">
+                                Seleccionar imagen
+                            </span>
 
+                            <span class="mt-1 text-xs text-gray-500">
+                                Formatos JPG, PNG o WEBP
+                            </span>
 
+                            <input type="file" accept="image/*"
+                                (change)="onPhotoSelected($event)" class="hidden">
+                        </label>
 
+                        <div *ngIf="photoPreview" class="relative">
+                            <img [src]="photoPreview"
+                                alt="Vista previa de fotografía"
+                                class="h-56 w-full rounded-2xl bg-white object-contain shadow">
 
-
-
+                            <button type="button" (click)="clearSelectedPhoto()"
+                                class="absolute right-2 top-2 rounded-full bg-red-500 px-3 py-2 text-sm font-semibold text-white shadow">
+                                Quitar imagen ✕
+                            </button>
+                        </div>
+                    </div>
 
                     <!-- FORMULARIO ESPECÍFICO DE PLAGAS -->
-                    <div *ngIf="selectedEventType === 'PEST'" class="space-y-2 ">
+                    <div *ngIf="selectedEventType === 'PEST'" class="space-y-2">
 
-                        <!-- Cargando catálogo -->
                         <div *ngIf="loadingPests" class="text-sm text-gray-500">
                             Cargando catálogo de plagas...
                         </div>
 
-                        <!-- Error catálogo -->
                         <div *ngIf="pestLoadError" class="text-sm text-red-600">
                             No se pudo cargar el catálogo de plagas.
                         </div>
 
-                        <!-- Selector de plagas -->
                         <div class="mt-0">
                             <label class="block text-sm font-medium text-[#36523C]">
                                 Tipo de plaga
                             </label>
 
-                            <select
-                                [(ngModel)]="selectedPestId"
+                            <select [(ngModel)]="selectedPestId"
                                 name="selectedPestId"
                                 [disabled]="loadingPests || pestLoadError"
                                 class="w-full rounded-xl border border-gray-200 bg-white p-3 outline-none focus:border-[#4F7D5C]">
@@ -247,15 +314,12 @@
                                 <option *ngFor="let pest of pests" [ngValue]="pest.id">
                                     {{ pest.nombre }}
                                 </option>
-
                             </select>
                         </div>
 
-                        <!-- Tratamiento aplicado -->
                         <div class="rounded-xl bg-[#F4F8F2] p-2">
                             <label class="flex cursor-pointer items-center gap-3">
-                                <input
-                                    type="checkbox"
+                                <input type="checkbox"
                                     [(ngModel)]="treatmentApplied"
                                     name="treatmentApplied"
                                     class="h-5 w-5 accent-[#4F7D5C]">
@@ -266,16 +330,15 @@
                             </label>
                         </div>
 
-                        <!-- Datos del tratamiento -->
-                        <div *ngIf="treatmentApplied" class="space-y-2 bg-gray-100/50 rounded-xl">
+                        <div *ngIf="treatmentApplied"
+                            class="space-y-2 bg-gray-100/50 rounded-xl">
 
                             <div>
                                 <label class="block text-sm font-medium text-[#36523C]">
                                     Tratamiento aplicado
                                 </label>
 
-                                <input
-                                    type="text"
+                                <input type="text"
                                     [(ngModel)]="treatment"
                                     name="treatment"
                                     placeholder="Ej. Jabón potásico"
@@ -283,16 +346,12 @@
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
-
                                 <div>
                                     <label class="block text-sm font-medium text-[#36523C]">
                                         Cantidad
                                     </label>
 
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
+                                    <input type="number" min="0" step="0.01"
                                         [(ngModel)]="treatmentQuantity"
                                         name="treatmentQuantity"
                                         placeholder="Ej. 15"
@@ -304,61 +363,47 @@
                                         Unidad
                                     </label>
 
-                                    <input
-                                        type="text"
+                                    <input type="text"
                                         [(ngModel)]="treatmentUnit"
                                         name="treatmentUnit"
                                         placeholder="Ej. ml"
                                         class="w-full rounded-xl border border-gray-200 bg-white p-3 outline-none focus:border-[#4F7D5C]">
                                 </div>
-
                             </div>
                         </div>
 
-                        <!-- Notas adicionales -->
                         <div>
                             <label class="block text-sm font-medium text-[#36523C]">
                                 Notas adicionales
                             </label>
 
-                            <textarea
-                                rows="3"
+                            <textarea rows="3"
                                 [(ngModel)]="pestNotes"
                                 name="pestNotes"
                                 placeholder="Observaciones sobre la plaga..."
                                 class="w-full resize-none rounded-xl border border-gray-200 bg-white p-3 outline-none focus:border-[#4F7D5C]">
                             </textarea>
                         </div>
-
                     </div>
 
-
-
-
-
-
-
                     <!-- FORMULARIO ESPECÍFICO DE FERTILIZACIÓN -->
-                    <div *ngIf="selectedEventType === 'FERTILIZATION'" class="space-y-3">
+                    <div *ngIf="selectedEventType === 'FERTILIZATION'"
+                        class="space-y-3">
 
-                        <!-- Cargando catálogo -->
                         <div *ngIf="loadingFertilizers" class="text-sm text-gray-500">
                             Cargando catálogo de fertilizantes...
                         </div>
 
-                        <!-- Error catálogo -->
                         <div *ngIf="fertilizerLoadError" class="text-sm text-red-600">
                             No se pudo cargar el catálogo de fertilizantes.
                         </div>
 
-                        <!-- Selector de fertilizante -->
                         <div>
                             <label class="block text-sm font-medium text-[#36523C]">
                                 Tipo de fertilizante
                             </label>
 
-                            <select
-                                [(ngModel)]="selectedFertilizerId"
+                            <select [(ngModel)]="selectedFertilizerId"
                                 name="selectedFertilizerId"
                                 [disabled]="loadingFertilizers || fertilizerLoadError"
                                 class="w-full rounded-xl border border-gray-200 bg-white p-3 outline-none focus:border-[#4F7D5C]">
@@ -367,25 +412,20 @@
                                     Selecciona un fertilizante...
                                 </option>
 
-                                <option *ngFor="let fertilizer of fertilizers" [ngValue]="fertilizer.id">
+                                <option *ngFor="let fertilizer of fertilizers"
+                                    [ngValue]="fertilizer.id">
                                     {{ fertilizer.nombre }} ({{ fertilizer.tipo }})
                                 </option>
-
                             </select>
                         </div>
 
-                        <!-- Cantidad y unidad -->
                         <div class="grid grid-cols-2 gap-3">
-
                             <div>
                                 <label class="block text-sm font-medium text-[#36523C]">
                                     Cantidad
                                 </label>
 
-                                <input
-                                    type="number"
-                                    min="0.01"
-                                    step="0.01"
+                                <input type="number" min="0.01" step="0.01"
                                     [(ngModel)]="fertilizationQuantity"
                                     name="fertilizationQuantity"
                                     placeholder="Ej. 250"
@@ -397,64 +437,68 @@
                                     Unidad
                                 </label>
 
-                                <input
-                                    type="text"
+                                <input type="text"
                                     [(ngModel)]="fertilizationUnit"
                                     name="fertilizationUnit"
                                     placeholder="Ej. gramos"
                                     class="w-full rounded-xl border border-gray-200 bg-white p-3 outline-none focus:border-[#4F7D5C]">
                             </div>
-
                         </div>
 
-                        <!-- Notas adicionales -->
                         <div>
                             <label class="block text-sm font-medium text-[#36523C]">
                                 Notas adicionales
                             </label>
 
-                            <textarea
-                                rows="3"
+                            <textarea rows="3"
                                 [(ngModel)]="fertilizationNotes"
                                 name="fertilizationNotes"
                                 placeholder="Observaciones sobre la fertilización..."
                                 class="w-full resize-none rounded-xl border border-gray-200 bg-white p-3 outline-none focus:border-[#4F7D5C]">
                             </textarea>
                         </div>
-
                     </div>
-
-
-
-
-
-
-
-
-
-
-
 
                     <!-- Acciones -->
                     <div class="flex justify-end gap-3 border-t border-gray-100 pt-4">
 
-                        <button
-                            type="button"
+                        <button type="button"
                             (click)="closeEventForm()"
                             class="rounded-xl bg-gray-200 px-5 py-2 text-gray-600 transition hover:bg-gray-300">
                             Cancelar
                         </button>
+
                         <button
                             type="button"
                             (click)="saveEvent()"
-                            [disabled]="savingEvent || uploadingPhoto || (selectedEventType === 'PHOTO' && !selectedPhoto) || (selectedEventType !== 'PHOTO' && !eventTitle.trim())"
+                            [disabled]="
+                                savingEvent ||
+                                savingGrowthStage ||
+                                uploadingPhoto ||
+                                (selectedEventType === 'PHOTO' && !selectedPhoto) ||
+                                (
+                                    selectedEventType === 'HARVEST' &&
+                                    harvestWantsPhoto &&
+                                    !selectedPhoto &&
+                                    harvestEventIdPendingPhoto === null
+                                ) ||
+                                (
+                                    selectedEventType !== 'PHOTO' &&
+                                    selectedEventType !== 'GROWING' &&
+                                    !eventTitle.trim()
+                                ) ||
+                                (
+                                    selectedEventType === 'GROWING' &&
+                                    selectedGrowthStage === cultivation.estado
+                                )
+                            "
                             class="rounded-xl bg-[#4F7D5C] px-5 py-2 text-white transition hover:bg-[#36523C] disabled:opacity-50">
 
                             {{ uploadingPhoto ? 'Subiendo fotografía...' :
+                            savingGrowthStage ? 'Actualizando etapa...' :
                             savingEvent ? 'Guardando...' : 'Guardar' }}
 
                         </button>
-
                     </div>
 
                     <!-- Error al guardar -->
@@ -463,21 +507,8 @@
                     </p>
 
                 </form>
-
-
-
-
-
-
-
-
-
             </section>
         </div>
-
-
-
-
 
         <!-- Fotografías -->
         <section class="mt-10 px-6">
@@ -492,144 +523,104 @@
                 </span>
             </div>
 
-            <!-- Cargando fotografías -->
             <div *ngIf="photos.length === 0 && !photoLoadError"
                 class="rounded-2xl bg-white p-6 text-center text-sm text-gray-500">
                 No hay fotografías registradas para este cultivo.
             </div>
 
-            <!-- Error -->
             <div *ngIf="photoLoadError"
                 class="rounded-2xl bg-white p-6 text-center text-sm text-red-500">
                 No se pudieron cargar las fotografías.
             </div>
 
-            <!-- Galería -->
-            <div *ngIf="photos.length > 0"
-                class="grid grid-cols-3 gap-3">
+            <div *ngIf="photos.length > 0" class="grid grid-cols-3 gap-3">
 
-                <button
-                    *ngFor="let photo of photos"
+                <button *ngFor="let photo of photos"
                     type="button"
                     (click)="openPhotoViewer(photo)"
                     class="relative aspect-square overflow-hidden rounded-2xl bg-white shadow transition hover:scale-[1.03]">
 
-                    <img
-                        [src]="photo.miniatura || photo.imagen"
+                    <img [src]="photo.miniatura || photo.imagen"
                         alt="Fotografía del cultivo"
                         class="h-full w-full object-cover">
 
-                    <!-- Indicador de fotografía principal -->
-                    <div
-                        *ngIf="cultivation.mainPhotoId === photo.id"
+                    <div *ngIf="cultivation.mainPhotoId === photo.id"
                         class="absolute bottom-0 left-0 right-0 bg-[#36523C]/90 px-1 py-2 text-center text-xs font-semibold text-white">
                         ★ Principal
                     </div>
-
                 </button>
-
             </div>
-
         </section>
 
-
         <!-- Visor de fotografía ampliada -->
-        <div
-            *ngIf="showPhotoViewer && selectedGalleryPhoto"
+        <div *ngIf="showPhotoViewer && selectedGalleryPhoto"
             class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-5">
 
             <div class="w-full max-w-lg">
 
-                <!-- Cerrar -->
                 <div class="mb-4 flex justify-end">
-                    <button
-                        type="button"
-                        (click)="closePhotoViewer()"
+                    <button type="button" (click)="closePhotoViewer()"
                         class="rounded-full bg-white/20 px-4 py-2 text-xl text-white">
                         ✕
                     </button>
                 </div>
 
-                <!-- Área deslizable -->
                 <div
                     class="relative overflow-hidden rounded-2xl bg-black touch-pan-y select-none cursor-grab active:cursor-grabbing"
                     (pointerdown)="startGallerySwipe($event)"
                     (pointerup)="endGallerySwipe($event)"
                     (pointercancel)="cancelGallerySwipe()">
 
-                    <img
-                        [src]="selectedGalleryPhoto.imagen"
+                    <img [src]="selectedGalleryPhoto.imagen"
                         alt="Fotografía ampliada"
                         draggable="false"
                         class="max-h-[55vh] min-h-[250px] w-full object-contain pointer-events-none">
 
-                    <!-- Indicador de posición -->
-                    <div
-                        *ngIf="photos.length > 1"
+                    <div *ngIf="photos.length > 1"
                         class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-4 py-2 text-sm font-medium text-white">
-
                         {{ galleryIndex + 1 }} / {{ photos.length }}
-
                     </div>
-
                 </div>
 
-                <!-- Descripción -->
                 <p class="mt-4 text-center text-sm text-white">
                     {{ selectedGalleryPhoto.descripcion || 'Sin descripción.' }}
                 </p>
 
-                <!-- Fotografía principal -->
                 <div class="mt-6 space-y-3">
 
-                    <div
-                        *ngIf="cultivation.mainPhotoId === selectedGalleryPhoto.id"
+                    <div *ngIf="cultivation.mainPhotoId === selectedGalleryPhoto.id"
                         class="text-center font-semibold text-green-300">
-
                         ★ Esta es la fotografía principal
-
                     </div>
 
-                    <button
-                        *ngIf="cultivation.mainPhotoId !== selectedGalleryPhoto.id"
+                    <button *ngIf="cultivation.mainPhotoId !== selectedGalleryPhoto.id"
                         type="button"
                         (click)="setMainPhoto(selectedGalleryPhoto)"
                         [disabled]="savingMainPhoto"
                         class="w-full rounded-xl bg-[#4F7D5C] py-3 font-semibold text-white transition hover:bg-[#36523C] disabled:opacity-50">
-
                         {{ savingMainPhoto ? 'Guardando...' : 'Establecer como principal' }}
-
                     </button>
 
-                    <button
-                        *ngIf="cultivation.mainPhotoId === selectedGalleryPhoto.id"
+                    <button *ngIf="cultivation.mainPhotoId === selectedGalleryPhoto.id"
                         type="button"
                         (click)="removeMainPhoto()"
                         [disabled]="savingMainPhoto"
                         class="w-full rounded-xl bg-red-500 py-3 font-semibold text-white transition hover:bg-red-600 disabled:opacity-50">
-
                         {{ savingMainPhoto ? 'Actualizando...' : 'Quitar fotografía principal' }}
-
                     </button>
-
 
                     <!-- Eliminar fotografía -->
                     <div class="border-t border-white/20 pt-4">
 
-                        <button
-                            *ngIf="!showDeletePhotoConfirmation"
+                        <button *ngIf="!showDeletePhotoConfirmation"
                             type="button"
                             (click)="showDeletePhotoConfirmation = true; deletePhotoError = null"
                             [disabled]="deletingPhoto"
                             class="w-full rounded-xl border border-red-400 bg-transparent py-3 font-semibold text-red-300 transition hover:bg-red-500 hover:text-white disabled:opacity-50">
-
                             Eliminar fotografía
-
                         </button>
 
-                        <!-- Confirmación de eliminación -->
-                        <div
-                            *ngIf="showDeletePhotoConfirmation"
+                        <div *ngIf="showDeletePhotoConfirmation"
                             class="rounded-2xl border border-red-400/40 bg-white/10 p-4">
 
                             <h3 class="text-center font-semibold text-white">
@@ -643,179 +634,123 @@
 
                             <div class="mt-4 flex gap-3">
 
-                                <button
-                                    type="button"
+                                <button type="button"
                                     (click)="showDeletePhotoConfirmation = false; deletePhotoError = null"
                                     [disabled]="deletingPhoto"
                                     class="flex-1 rounded-xl bg-white/20 py-3 font-medium text-white disabled:opacity-50">
-
                                     Cancelar
-
                                 </button>
 
-                                <button
-                                    type="button"
+                                <button type="button"
                                     (click)="deleteSelectedPhoto()"
                                     [disabled]="deletingPhoto"
                                     class="flex-1 rounded-xl bg-red-600 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-50">
-
                                     {{ deletingPhoto ? 'Eliminando...' : 'Sí, eliminar' }}
-
                                 </button>
-
                             </div>
 
-                            <p
-                                *ngIf="deletePhotoError"
+                            <p *ngIf="deletePhotoError"
                                 class="mt-3 text-center text-sm text-red-300">
-
                                 {{ deletePhotoError }}
-
                             </p>
-
                         </div>
-
                     </div>
 
-
-
-                    
-                    <p
-                        *ngIf="mainPhotoError"
+                    <p *ngIf="mainPhotoError"
                         class="text-center text-sm text-red-300">
-
                         {{ mainPhotoError }}
-
                     </p>
-
-
-                    
                 </div>
-
             </div>
-
         </div>
-
-
 
         <!-- Timeline -->
         <section class="mt-10 px-6">
+
             <div class="flex">
-                    <h2 class="mb-5 text-xl font-semibold text-[#36523C]">
-                        Actividad reciente
-                    </h2>
+                <h2 class="mb-5 text-xl font-semibold text-[#36523C]">
+                    Actividad reciente
+                </h2>
 
-            <button
-                type="button"
-                (click)="goToHistory()"
-                class=" py-3 font-semibold text-[#4F7D5C] hover:text-white ml-auto text-sm">
-                Ver más 
-            </button>
-
-
+                <button type="button"
+                    (click)="goToHistory()"
+                    class="py-3 font-semibold text-[#4F7D5C] hover:text-white ml-auto text-sm">
+                    Ver más
+                </button>
             </div>
-            
 
-
-
-
-
-
-
-            <!-- Cargando -->
             <div *ngIf="loadingEvents" class="py-6 text-center text-gray-500">
                 Cargando actividades...
             </div>
 
-            <!-- Error -->
             <div *ngIf="errorEvents" class="py-6 text-center text-red-500">
                 No se pudieron cargar las actividades. Intenta nuevamente.
             </div>
 
-            <!-- Sin eventos -->
-            <div *ngIf="!loadingEvents && !errorEvents && events.length === 0" class="py-6 text-center text-gray-500">
+            <div *ngIf="!loadingEvents && !errorEvents && events.length === 0"
+                class="py-6 text-center text-gray-500">
                 Todavía no hay actividades registradas para este cultivo.
             </div>
 
-            <!-- Lista de eventos -->
             <div *ngIf="!loadingEvents && !errorEvents && events.length > 0"
                 class="max-h-60 space-y-5 overflow-y-auto pr-2">
 
-                <div *ngFor="let event of events" class=" bg-[#4F7D5C] rounded-2xl">
+                <div *ngFor="let event of events"
+                    class="bg-[#4F7D5C] rounded-2xl">
 
-                    <div class=" rounded-2xl bg-white px-4 py-1 shadow">
+                    <div class="rounded-2xl bg-white px-4 py-1 shadow">
+
                         <div class="flex gap-4">
 
+                            <img *ngIf="event.codigoTipoEvento === 'WATERING'"
+                                src="/gotaVerde.png" alt="Riego" class="w-6 h-6" />
 
+                            <img *ngIf="event.codigoTipoEvento === 'PEST'"
+                                src="/mariquita.png" alt="Pesticida" class="w-6 h-6" />
 
-                            <!-- Riego -->
-                            <img *ngIf="event.codigoTipoEvento === 'WATERING'" src="/gotaVerde.png" alt="Riego"
-                                class="w-6 h-6 pt-16" />
+                            <img *ngIf="event.codigoTipoEvento === 'FERTILIZATION'"
+                                src="/fertilizante.png" alt="Fertilización" class="w-6 h-6" />
 
-                            <!-- Plaga -->
-                            <img *ngIf="event.codigoTipoEvento === 'PEST'" src="/mariquita.png" alt="Pesticida"
-                                class="w-6 h-6" />
+                            <img *ngIf="event.codigoTipoEvento === 'PHOTO'"
+                                src="/camera.png" alt="Fotografía" class="w-6 h-6" />
 
-                            <!-- Fertilización -->
-                            <img *ngIf="event.codigoTipoEvento === 'FERTILIZATION'" src="/fertilizante.png"
-                                alt="Fertilización" class="w-6 h-6" />
+                            <img *ngIf="event.codigoTipoEvento === 'GROWING'"
+                                src="/plantaVerde.png" alt="Crecimiento" class="w-6 h-6" />
 
-                            <!-- Fotografía -->
-                            <img *ngIf="event.codigoTipoEvento === 'PHOTO'" src="/camera.png" alt="Fotografía"
-                                class="w-6 h-6" />
+                            <img *ngIf="event.codigoTipoEvento === 'HARVEST'"
+                                src="/tijeras.png" alt="Cosecha" class="w-6 h-6" />
 
-                            <!-- Crecimiento -->
-                            <img *ngIf="event.codigoTipoEvento === 'GROWING'" src="/plantaVerde.png" alt="Crecimiento"
-                                class="w-6 h-6" />
-
-                            <!-- Cosecha -->
-                            <img *ngIf="event.codigoTipoEvento === 'HARVEST'" src="/tijeras.png" alt="Cosecha"
-                                class="w-6 h-6" />
-
-                            <!-- Nota -->
-                            <img *ngIf="event.codigoTipoEvento === 'NOTE'" src="/sticky-note.png" alt="Notas"
-                                class="w-6 h-6" />
-
-
+                            <img *ngIf="event.codigoTipoEvento === 'NOTE'"
+                                src="/sticky-note.png" alt="Notas" class="w-6 h-6" />
 
                             <h3 class="flex-2 font-medium">
                                 {{ event.titulo }}
                             </h3>
-
                         </div>
 
-
                         <p class="text-sm text-gray-500">
-                            {{ event.descripcion || 'Sin descripción.' }}
+                            {{ event.descripcion || '' }}
                         </p>
 
                         <span class="mt-2 block text-xs text-gray-400">
                             {{ event.fechaEvento | date:'dd/MM/yyyy HH:mm' }}
                         </span>
                     </div>
-
                 </div>
             </div>
         </section>
 
-
         <!-- Eliminar cultivo -->
         <section class="mt-8 border-t border-gray-200 px-6 pb-12 pt-8">
 
-
-            <button
-                type="button"
+            <button type="button"
                 (click)="showDeleteConfirmation = true"
                 [disabled]="deletingCultivation"
                 class="mt-5 w-full rounded-2xl border border-red-200 bg-white py-4 font-semibold text-red-600 shadow-sm transition hover:bg-red-50 disabled:opacity-50">
-
                 Eliminar cultivo
-
             </button>
 
-            <!-- Confirmación -->
-            <div
-                *ngIf="showDeleteConfirmation"
+            <div *ngIf="showDeleteConfirmation"
                 class="mt-4 rounded-2xl border border-red-200 bg-red-50 p-5">
 
                 <h3 class="font-semibold text-red-700">
@@ -828,43 +763,27 @@
 
                 <div class="mt-5 flex gap-3">
 
-                    <button
-                        type="button"
+                    <button type="button"
                         (click)="showDeleteConfirmation = false"
                         [disabled]="deletingCultivation"
                         class="flex-1 rounded-xl bg-white py-3 font-medium text-gray-600 shadow-sm disabled:opacity-50">
-
                         Cancelar
-
                     </button>
 
-                    <button
-                        type="button"
+                    <button type="button"
                         (click)="deleteCultivation()"
                         [disabled]="deletingCultivation"
                         class="flex-1 rounded-xl bg-red-600 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-50">
-
                         {{ deletingCultivation ? 'Eliminando...' : 'Sí, eliminar' }}
-
                     </button>
-
                 </div>
 
-                <p
-                    *ngIf="deleteCultivationError"
+                <p *ngIf="deleteCultivationError"
                     class="mt-3 text-sm text-red-700">
-
                     {{ deleteCultivationError }}
-
                 </p>
-
             </div>
-
         </section>
-
-
-
-
 
     </div>
 </div>

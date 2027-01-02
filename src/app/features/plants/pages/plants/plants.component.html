@@ -1,8 +1,9 @@
+
 <app-floating-menu></app-floating-menu>
 
 <div class="min-h-dvh bg-[#F4F8F2] pb-32 md:w-6/12 md:mx-auto">
 
-    <header class=" top-0 bg-[#F4F8F2] px-6 py-4">
+    <header class="top-0 bg-[#F4F8F2] px-6 py-4">
 
         <h1 class="text-2xl font-bold text-[#36523C] my-2">
             Enciclopedia
@@ -14,61 +15,110 @@
 
     </header>
 
+    <!-- Buscador y categorías -->
+    <section class="px-6 my-4">
 
+        <div
+            class="flex items-center w-full max-w-xl mx-auto rounded-xl shadow-md border border-[#36523C]/30 bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-[#36523C]">
 
+            <span class="pl-4 text-gray-400">
+                <img src="lupaVerde.png" class="w-8 h-4" alt="">
+            </span>
 
+            <!-- Búsqueda -->
+            <input
+                type="search"
+                [(ngModel)]="searchTerm"
+                (ngModelChange)="onSearchChange($event)"
+                placeholder="Busca aquí..."
+                class="w-full min-w-0 px-3 py-2.5 text-sm text-gray-700 bg-transparent focus:outline-none placeholder:text-gray-400"
+            />
 
-    <section>
-        <section class="px-6 my-4">
-            <div
-                class="flex items-center w-full max-w-xl mx-auto rounded-xl shadow-md border border-[#36523C]/30 bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-[#36523C]">
+            <div class="h-6 w-[1px] bg-gray-200"></div>
 
-                <!-- Lupa como ícono fijo -->
-                <span class="pl-4 text-gray-400">
-                    <img src="lupaVerde.png" class="w-8 h-4" alt="">
-                </span>
+            <!-- Categorías -->
+            <select
+                name="categoria"
+                id="categoria"
+                [(ngModel)]="selectedCategory"
+                (ngModelChange)="onCategoryChange($event)"
+                class="max-w-[125px] px-2 py-2.5 text-sm font-medium text-gray-600 bg-transparent border-none focus:outline-none cursor-pointer hover:text-[#36523C] transition-colors">
 
-                <!-- Input de Búsqueda -->
-                <input type="search" placeholder="Busca aquí..."
-                    class="w-full px-3 py-2.5 text-sm text-gray-700 bg-transparent focus:outline-none placeholder:text-gray-400" />
+                <option value="todas">Todas</option>
+                <option value="Aromáticas">Aromáticas</option>
+                <option value="Bulbos">Bulbos</option>
+                <option value="Frutales">Frutales</option>
+                <option value="Hojas">Hojas</option>
+                <option value="Hortalizas">Hortalizas</option>
+                <option value="Medicinales">Medicinales</option>
+                <option value="Ornamentales">Ornamentales</option>
+                <option value="Raíces">Raíces</option>
+                <option value="Suculentas">Suculentas</option>
+                <option value="Tubérculos">Tubérculos</option>
 
-                <!-- Separador sutil -->
-                <div class="h-6 w-[1px] bg-gray-200"></div>
+            </select>
 
-                <!-- Selector de Categorías -->
-                <select name="categoria" id="categoria"
-                    class="px-4 py-2.5 text-sm font-medium text-gray-600 bg-transparent border-none focus:outline-none cursor-pointer hover:text-[#36523C] transition-colors">
-                    <option value="selecciona" disabled selected>Categoría</option>
-                    <option value="todas">Todas</option>
-                    <option value="arboles">Árboles</option>
-                    <option value="frutales">Frutales</option>
-                    <option value="medicinales">Medicinales</option>
-                    <option value="hortalizas">Hortalizas</option>
-                </select>
+        </div>
 
-            </div>
-        </section>
     </section>
 
+    <!-- Estado de carga -->
+    @if(loadingPlants) {
+        <p class="text-center text-sm text-gray-500 mt-6">
+            Buscando plantas...
+        </p>
+    }
 
+    <!-- Error -->
+    @if(plantLoadError) {
+        <p class="text-center text-sm text-red-600 mt-6 px-6">
+            No fue posible cargar las plantas. Intenta nuevamente.
+        </p>
+    }
 
-    <section class="mt-8 grid grid-cols-2 gap-5 px-6">
+    <!-- Resultados -->
+    @if(!loadingPlants && !plantLoadError) {
 
-        @for (plant of plants; track plant.id; let i = $index) {
+        @if(plants.length > 0) {
 
-        <app-plant-card [plant]="plant" (open)="openPlant(i)">
-        </app-plant-card>
+            <section class="mt-8 grid grid-cols-2 gap-5 px-6">
+
+                @for (plant of plants; track plant.id; let i = $index) {
+
+                    <app-plant-card
+                        [plant]="plant"
+                        (open)="openPlant(i)">
+                    </app-plant-card>
+
+                }
+
+            </section>
+
+        } @else {
+
+            <div class="px-6 py-12 text-center">
+
+                <p class="text-lg font-semibold text-[#36523C]">
+                    No encontramos plantas
+                </p>
+
+                <p class="mt-2 text-sm text-gray-500">
+                    Intenta cambiar la búsqueda o seleccionar otra categoría.
+                </p>
+
+            </div>
 
         }
 
-    </section>
+    }
 
 </div>
 
-
-<app-plant-detail-modal [open]="showModal" [plants]="plants" [currentIndex]="selectedIndex" (close)="closePlant()">
-
+<app-plant-detail-modal
+    [open]="showModal"
+    [plants]="plants"
+    [currentIndex]="selectedIndex"
+    (close)="closePlant()">
 </app-plant-detail-modal>
-
 
 <app-bottom-navbar></app-bottom-navbar>
